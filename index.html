@@ -1500,14 +1500,14 @@
           statusPill.className = "status-pill finished";
           statusText.textContent = isSaturday ? "Допы ещё не начались" : "Уроки ещё не начались";
           heroTitle.innerHTML = `1-й урок: ${todayLessons[0].name} <span class="room-tag">${firstRoom}</span>`;
-          heroSubtitle.textContent = `Утренний отсчёт до начала занятий запустится в 07:00 • Начало в ${firstBell.start}`;
-          countdownLabel.textContent = "До старта таймера (07:00)";
+          heroSubtitle.textContent = ``;
+          countdownLabel.textContent = "";
           countdownTimer.textContent = formatCountdown(toSevenSec);
         } else {
           // From 07:00 to first lesson start (08:00 Mon-Fri, 09:00 Sat): active countdown without progress bars
           const diffSec = (dayStartMs - nowMs) / 1000;
           statusPill.className = "status-pill break";
-          statusText.textContent = isSaturday ? "Утренний отсчёт до субботних допов" : "Утренний отсчёт до уроков";
+          statusText.textContent = isSaturday ? "Отсчёт до субботних допов" : "Отсчёт до уроков";
           heroTitle.innerHTML = `1-й урок: ${todayLessons[0].name} <span class="room-tag">${firstRoom}</span>`;
           heroSubtitle.textContent = `Начало 1-го урока в ${firstBell.start} • Всего сегодня ${todayLessons.length} ур.`;
           countdownLabel.textContent = "До 1-го урока";
