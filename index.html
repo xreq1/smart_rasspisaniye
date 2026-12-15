@@ -1484,7 +1484,7 @@
 
       const firstBell = getLessonBell(todayLessons[0]);
       const lastBell = getLessonBell(todayLessons[todayLessons.length - 1]);
-      const morningTimerStartMs = 7 * 3600 * 1000; // 07:00:00 (Пн-Сб)
+      const morningTimerStartMs = 0; // 07:00:00 (Пн-Сб)
       const dayStartMs = timeToSeconds(firstBell.start) * 1000;
       const dayEndMs = timeToSeconds(lastBell.end) * 1000;
 
