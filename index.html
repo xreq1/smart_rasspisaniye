@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<link rel="icon" href="icon.jpg">
+<link rel="apple-touch-icon" href="icon.jpg">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>9Г • Урочный отсчёт | МБОУ «Гимназия № 2»</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #090b10;
+      --bg-surface: #111520;
+      --bg-card: #171c2b;
+      --bg-card-hover: #1e2538;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-active: rgba(99, 102, 241, 0.5);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.25);
+      --accent-2: #06b6d4;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      background-image: 
+        radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 85%, rgba(6, 182, 212, 0.1), transparent 40%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.45;
+      padding: 12px;
+      padding-bottom: 32px;
+    }
+
+    .app-container {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .class-badge {
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.2rem;
+      padding: 8px 13px;
+      border-radius: 12px;
+      letter-spacing: -0.02em;
+      box-shadow: 0 4px 18px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-info h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-info p {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .segmented-control {
+      display: inline-flex;
+      background: var(--bg-base);
+      padding: 3px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-active);
+    }
+
+    /* Live Hero Status Card */
+    .hero-card {
+      background: linear-gradient(160deg, var(--bg-surface) 0%, #141928 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #6366f1, #06b6d4, #10b981);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .hero-top.no-bars {
+      margin-bottom: 0;
+    }
+
+    .hero-main-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.14);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      margin-bottom: 8px;
+    }
+
+    .status-pill.break {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .status-pill.finished {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.25);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.5; }
+      100% { transform: scale(0.95); opacity: 1; }
+    }
+
+    .current-lesson-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.25;
+    }
+
+    .room-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(6, 182, 212, 0.15);
+      color: #22d3ee;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    .current-sub {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      margin-top: 6px;
+    }
+
+    .countdown-box {
+      text-align: right;
+      background: rgba(9, 11, 16, 0.6);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      min-width: 165px;
+    }
+
+    .countdown-label {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    .countdown-timer {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+
+    .live-clock {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Progress Bars */
+    .progress-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .progress-block {
+      background: rgba(9, 11, 16, 0.45);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      margin-bottom: 7px;
+      gap: 8px;
+    }
+
+    .progress-title {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .progress-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6366f1, #06b6d4);
+      transition: width 0.25s linear, background 0.3s ease;
+    }
+
+    .bar-fill.break-fill {
+      background: linear-gradient(90deg, #ef4444, #f59e0b, #eab308);
+    }
+
+    .bar-fill.day-fill {
+      background: linear-gradient(90deg, #10b981, #06b6d4);
+    }
+
+    .progress-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 7px;
+      gap: 8px;
+    }
+
+    /* Day Selector Tabs */
+    .days-nav {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .day-tab {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 10px;
+      color: var(--text-secondary);
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+      min-width: 0;
+    }
+
+    .day-tab:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .day-tab.active {
+      background: var(--bg-card);
+      border-color: var(--accent);
+      color: var(--text-primary);
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.22);
+    }
+
+    .day-tab-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      gap: 4px;
+    }
+
+    .day-short-label {
+      display: none;
+    }
+
+    .today-badge {
+      font-size: 0.6rem;
+      background: var(--accent);
+      color: #fff;
+      padding: 2px 5px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .day-tab-sub {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Content Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* Lesson Cards List */
+    .schedule-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .end-time-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .lessons-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .lesson-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      transition: all 0.2s ease;
+    }
+
+    .lesson-card.passed {
+      opacity: 0.5;
+    }
+
+    .lesson-card.current {
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.2), rgba(6, 182, 212, 0.12));
+      border-color: var(--accent);
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.22);
+      opacity: 1;
+    }
+
+    .lesson-card.extra-lesson {
+      border-style: dashed;
+      border-color: rgba(168, 85, 247, 0.45);
+      background: rgba(168, 85, 247, 0.08);
+    }
+
+    .lesson-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .lesson-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .lesson-card.current .lesson-num {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .lesson-card.extra-lesson .lesson-num {
+      background: rgba(168, 85, 247, 0.25);
+      color: #d8b4fe;
+    }
+
+    .lesson-details {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .lesson-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lesson-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .lesson-short {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .lesson-short.dop {
+      background: rgba(168, 85, 247, 0.22);
+      color: #e9d5ff;
+    }
+
+    .lesson-time-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .break-chip {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .lesson-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .room-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(6, 182, 212, 0.12);
+      color: #22d3ee;
+      border: 1px solid rgba(6, 182, 212, 0.25);
+      white-space: nowrap;
+    }
+
+    .room-pill.split {
+      background: rgba(245, 158, 11, 0.12);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+
+    .floor-hint {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    /* Legend & Info Side Panel */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .info-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.8rem;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .legend-code {
+      font-weight: 700;
+      color: #818cf8;
+      font-family: 'JetBrains Mono', monospace;
+      white-space: nowrap;
+    }
+
+    .legend-desc {
+      color: var(--text-secondary);
+      text-align: right;
+    }
+
+    /* Modal for Bells Setup */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      max-width: 480px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 2px 8px;
+      line-height: 1;
+    }
+
+    .bell-row {
+      display: grid;
+      grid-template-columns: 74px 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+
+    .bell-row input {
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      width: 100%;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translate(-50%, 100px);
+      background: #10b981;
+      color: #06281e;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 10px 18px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    /* ============================================================
+       MOBILE PORTRAIT OPTIMIZATION (<= 768px)
+       ============================================================ */
+    @media (max-width: 860px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 10px;
+        padding-bottom: 28px;
+      }
+
+      .app-container {
+        gap: 12px;
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px 14px;
+        gap: 10px;
+      }
+
+      .header-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .segmented-control {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .seg-btn {
+        text-align: center;
+        padding: 8px 4px;
+        font-size: 0.74rem;
+      }
+
+      .hero-card {
+        padding: 14px;
+      }
+
+      .hero-top {
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .hero-top.no-bars {
+        margin-bottom: 0;
+      }
+
+      .current-lesson-title {
+        font-size: 1.22rem;
+      }
+
+      .countdown-box {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-align: left;
+        padding: 10px 14px;
+      }
+
+      .countdown-timer {
+        font-size: 1.75rem;
+      }
+
+      .live-clock {
+        font-size: 0.85rem;
+        margin-top: 0;
+        text-align: right;
+      }
+
+      .progress-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      /* Compact 6-column mobile day bar without horizontal scroll */
+      .days-nav {
+        gap: 4px;
+      }
+
+      .day-tab {
+        padding: 7px 2px;
+        text-align: center;
+        border-radius: 10px;
+      }
+
+      .day-tab-top {
+        justify-content: center;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .day-full-label {
+        display: none;
+      }
+
+      .day-short-label {
+        display: inline;
+        font-size: 0.88rem;
+      }
+
+      .today-badge {
+        font-size: 0.5rem;
+        padding: 1px 3px;
+      }
+
+      .day-tab-sub {
+        font-size: 0.6rem;
+        margin-top: 2px;
+      }
+
+      .schedule-panel, .info-card {
+        padding: 13px;
+      }
+
+      .lesson-card {
+        padding: 10px 11px;
+        gap: 8px;
+      }
+
+      .lesson-left {
+        gap: 9px;
+      }
+
+      .lesson-num {
+        width: 28px;
+        height: 28px;
+        font-size: 0.85rem;
+      }
+
+      .lesson-name {
+        font-size: 0.88rem;
+      }
+
+      .lesson-time-row {
+        font-size: 0.74rem;
+      }
+
+      .room-pill {
+        font-size: 0.74rem;
+        padding: 4px 7px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="class-badge">9Г</div>
+        <div class="brand-info">
+          <h1>Урочный отсчёт • Гимназия № 2</h1>
+          <p>Базовый кабинет: <strong>каб. 213</strong> • Актуальное расписание</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="segmented-control" id="subgroupSelector" title="Выбор вашей подгруппы для уроков с делением">
+          <button class="seg-btn active" data-sg="all">Все подгруппы</button>
+          <button class="seg-btn" data-sg="1">1 подгр. (307/302)</button>
+          <button class="seg-btn" data-sg="2">2 подгр. (202/305)</button>
+        </div>
+
+        <button class="icon-btn" id="openBellsModal" title="Настроить расписание звонков">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Звонки
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Status & Progress Bars -->
+    <section class="hero-card">
+      <div class="hero-top" id="heroTop">
+        <div class="hero-main-info">
+          <div class="status-pill" id="statusPill">
+            <span class="pulse-dot"></span>
+            <span id="statusText">Загрузка статуса...</span>
+          </div>
+          <div class="current-lesson-title" id="heroTitle">
+            Определение текущего урока...
+          </div>
+          <div class="current-sub" id="heroSubtitle">
+            Синхронизация с расписанием 9Г класса
+          </div>
+        </div>
+
+        <div class="countdown-box">
+          <div>
+            <div class="countdown-label" id="countdownLabel">До конца урока</div>
+            <div class="countdown-timer" id="countdownTimer">--:--</div>
+          </div>
+          <div>
+            <div class="live-clock" id="liveClock">00:00:00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-grid" id="progressGrid">
+        <!-- Current Event Progress -->
+        <div class="progress-block">
+          <div class="progress-header">
+            <span class="progress-title" id="lessonProgressTitle">Прогресс текущего этапа</span>
+            <span class="progress-value" id="lessonProgressPct">0.0%</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="lessonProgressBar"></div>
+          </div>
+          <div class="progress-footer">
+            <span id="lessonStartEnd">--:-- — --:--</span>
+            <span id="lessonDuration">40 мин</span>
+          </div>
+        </div>
+
+        <!-- Full School Day Progress -->
+        <div class="progress-block">
+          <div class="progress-header">
+            <span class="progress-title">Прогресс учебного дня (9Г)</span>
+            <span class="progress-value" id="dayProgressPct">0.00%</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill day-fill" id="dayProgressBar"></div>
+          </div>
+          <div class="progress-footer">
+            <span id="lessonsCountInfo">Уроков сегодня: --</span>
+            <span id="dayFinishTime">Финиш: --:--</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Day Selector -->
+    <nav class="days-nav" id="daysNav"></nav>
+
+    <!-- Main Two-Column Grid -->
+    <div class="main-grid">
+      <!-- Schedule List -->
+      <section class="schedule-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span id="selectedDayTitle">Расписание на день</span>
+          </div>
+          <div class="end-time-pill" id="panelEndTime">Финиш: --:--</div>
+        </div>
+        <div class="lessons-list" id="lessonsList"></div>
+      </section>
+
+      <!-- Legend & Quick Guide -->
+      <aside class="side-panel">
+        <div class="info-card">
+          <div class="panel-header">
+            <div class="panel-title">Обозначения и кабинеты 9Г</div>
+          </div>
+          <div class="legend-grid">
+            <div class="legend-item">
+              <span class="legend-code">РОВ</span>
+              <span class="legend-desc">Разговоры о важном (Пн 1-й урок, каб. 213)</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-code">Доп. инф.</span>
+              <span class="legend-desc">Допы по информатике (Ср 8-й урок, 14:30–15:15, каб. 307)</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-code">Сб допы</span>
+              <span class="legend-desc">Русский язык (09:00–09:45) и Математика (09:50–10:35)</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-code">матем.(алг.)</span>
+              <span class="legend-desc">Алгебра • каб. 213</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-code">матем.(геом.)</span>
+              <span class="legend-desc">Геометрия • каб. 213</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-code">вер. и стат</span>
+              <span class="legend-desc">Вероятность и статистика • каб. 213</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-code">инф/англ.</span>
+              <span class="legend-desc">Подгруппы: Информатика (307) / Англ. яз. (202 или 302)</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-code">родной язык</span>
+              <span class="legend-desc">Родной язык • Чт 6-й урок, каб. 310</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-code">ОБЗР</span>
+              <span class="legend-desc">Основы безопасности и защиты Родины • Вт 7-й урок, каб. 303</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="panel-header">
+            <div class="panel-title">Навигация по этажам</div>
+          </div>
+          <div class="legend-grid">
+            <div class="legend-item">
+              <span class="legend-code">2 этаж</span>
+              <span class="legend-desc">Математика (213), Физика (208, 206А), Биология (203), География (214), Обществозн. (208), Англ. (202)</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-code">3 этаж</span>
+              <span class="legend-desc">Информатика (307), Химия (309), История (309), Русский и Лит-ра (310), ОБЗР (303), Труд (301), Англ. (302, 305)</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Bells Settings Modal -->
+  <div class="modal-backdrop" id="bellsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Расписание звонков (Пн–Пт)</h2>
+        <button class="close-btn" id="closeBellsModal">&times;</button>
+      </div>
+      <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 12px;">
+        Установлены ваши точные звонки (начало в 08:00, 8-й урок допов по средам 14:30–15:15). Субботние допы идут по своему времени (09:00–09:45 и 09:50–10:35).
+      </p>
+      <div id="bellsFormContainer"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="resetBellsBtn">Сбросить</button>
+        <button class="btn-primary" id="saveBellsBtn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Звонки сохранены!</div>
+
+  <script>
+    // Точное расписание звонков пользователя Пн-Пт (включая 8-й урок допов 14:30 - 15:15)
+    const DEFAULT_BELLS = [
+      { num: 1, start: "08:00", end: "08:40" },
+      { num: 2, start: "08:50", end: "09:30" },
+      { num: 3, start: "09:50", end: "10:30" },
+      { num: 4, start: "10:50", end: "11:30" },
+      { num: 5, start: "11:50", end: "12:30" },
+      { num: 6, start: "12:50", end: "13:30" },
+      { num: 7, start: "13:40", end: "14:20" },
+      { num: 8, start: "14:30", end: "15:15" }
+    ];
+
+    // Точное расписание 9Г (каб. 213) + допы по средам и субботам
+    const SCHEDULE_DATA = {
+      1: [ // Понедельник
+        { num: 1, name: "Разговоры о важном", short: "РОВ", room: "213" },
+        { num: 2, name: "История", short: "Ист", room: "309" },
+        { num: 3, name: "Физика", short: "Физ", room: "208" },
+        { num: 4, name: "Математика (Алгебра)", short: "Алг", room: "213" },
+        { num: 5, name: "Математика (Алгебра)", short: "Алг", room: "213" },
+        { num: 6, name: "Литература", short: "Лит", room: "310" },
+        { num: 7, name: "Литература", short: "Лит", room: "310" }
+      ],
+      2: [ // Вторник
+        { num: 1, name: "Физкультура", short: "Физ-ра", room: "Спортзал" },
+        { num: 2, name: "Русский язык", short: "Рус", room: "310" },
+        { num: 3, name: "История", short: "Ист", room: "309" },
+        {
+          num: 4,
+          name: "Информатика / Английский язык",
+          short: "Инф/Англ",
+          room: "307 / 202",
+          split: true,
+          sub1: { name: "Информатика (1 подгр.)", short: "Инф", room: "307" },
+          sub2: { name: "Английский язык (2 подгр.)", short: "Англ", room: "202" }
+        },
+        { num: 5, name: "Математика (Геометрия)", short: "Геом", room: "213" },
+        { num: 6, name: "Физика", short: "Физ", room: "208" },
+        { num: 7, name: "ОБЗР", short: "ОБЗР", room: "303" }
+      ],
+      3: [ // Среда
+        { num: 1, name: "Химия", short: "Хим", room: "309" },
+        { num: 2, name: "Физкультура", short: "Физ-ра", room: "Спортзал" },
+        { num: 3, name: "Математика (Алгебра)", short: "Алг", room: "213" },
+        { num: 4, name: "Обществознание", short: "Общ", room: "208" },
+        { num: 5, name: "Русский язык", short: "Рус", room: "310" },
+        { num: 6, name: "Русский язык", short: "Рус", room: "310" },
+        {
+          num: 7,
+          name: "Английский язык / Информатика",
+          short: "Англ/Инф",
+          room: "302 / 307",
+          split: true,
+          sub1: { name: "Английский язык (1 подгр.)", short: "Англ", room: "302" },
+          sub2: { name: "Информатика (2 подгр.)", short: "Инф", room: "307" }
+        },
+        { num: 8, name: "Доп. занятия по информатике", short: "Доп. Инф", room: "307", extra: true }
+      ],
+      4: [ // Четверг
+        {
+          num: 1,
+          name: "Английский язык (подгруппы)",
+          short: "Англ",
+          room: "302 / 305",
+          split: true,
+          sub1: { name: "Английский язык (1 подгр.)", short: "Англ", room: "302" },
+          sub2: { name: "Английский язык (2 подгр.)", short: "Англ", room: "305" }
+        },
+        { num: 2, name: "Биология", short: "Биол", room: "203" },
+        { num: 3, name: "Математика (Геометрия)", short: "Геом", room: "213" },
+        { num: 4, name: "География", short: "Геогр", room: "214" },
+        { num: 5, name: "Физика", short: "Физ", room: "206А" },
+        { num: 6, name: "Родной язык", short: "Родн. яз", room: "310" }
+      ],
+      5: [ // Пятница
+        { num: 1, name: "Литература", short: "Лит", room: "310" },
+        { num: 2, name: "Труд (технология)", short: "Труд", room: "301" },
+        { num: 3, name: "Химия", short: "Хим", room: "309" },
+        { num: 4, name: "Биология", short: "Биол", room: "203" },
+        { num: 5, name: "География", short: "Геогр", room: "214" },
+        { num: 6, name: "Вероятность и статистика", short: "Вер/Стат", room: "213" },
+        {
+          num: 7,
+          name: "Английский язык (подгруппы)",
+          short: "Англ",
+          room: "202 / 302",
+          split: true,
+          sub1: { name: "Английский язык (1 подгр.)", short: "Англ", room: "202" },
+          sub2: { name: "Английский язык (2 подгр.)", short: "Англ", room: "302" }
+        }
+      ],
+      6: [ // Суббота (Дополнительные занятия)
+        { num: 1, name: "Русский язык (доп.)", short: "Доп. Рус", room: "310", extra: true, customStart: "09:00", customEnd: "09:45" },
+        { num: 2, name: "Математика (доп.)", short: "Доп. Мат", room: "213", extra: true, customStart: "09:50", customEnd: "10:35" }
+      ]
+    };
+
+    const DAY_NAMES = {
+      1: { short: "Пн", full: "Понедельник" },
+      2: { short: "Вт", full: "Вторник" },
+      3: { short: "Ср", full: "Среда" },
+      4: { short: "Чт", full: "Четверг" },
+      5: { short: "Пт", full: "Пятница" },
+      6: { short: "Сб", full: "Суббота" }
+    };
+
+    // State
+    let bells = JSON.parse(localStorage.getItem("gym2_9g_bells_v3")) || JSON.parse(JSON.stringify(DEFAULT_BELLS));
+    let subgroup = localStorage.getItem("gym2_9g_subgroup") || "all";
+    let selectedDay = new Date().getDay();
+    if (selectedDay < 1 || selectedDay > 6) selectedDay = 1;
+
+    // Resolve lesson for selected subgroup
+    function resolveLesson(lesson) {
+      if (!lesson.split || subgroup === "all") {
+        return {
+          num: lesson.num,
+          name: lesson.name,
+          short: lesson.short,
+          room: lesson.room,
+          split: !!lesson.split,
+          extra: !!lesson.extra,
+          customStart: lesson.customStart || null,
+          customEnd: lesson.customEnd || null
+        };
+      }
+      const subData = subgroup === "1" ? lesson.sub1 : lesson.sub2;
+      return {
+        num: lesson.num,
+        name: subData ? subData.name : lesson.name,
+        short: subData ? subData.short : lesson.short,
+        room: subData ? subData.room : lesson.room,
+        split: false,
+        extra: !!lesson.extra,
+        customStart: lesson.customStart || null,
+        customEnd: lesson.customEnd || null
+      };
+    }
+
+    // Get bell timing for a lesson (supports custom times like Saturday extras)
+    function getLessonBell(lesson) {
+      if (lesson.customStart && lesson.customEnd) {
+        return { start: lesson.customStart, end: lesson.customEnd };
+      }
+      return bells.find(b => b.num === lesson.num) || { start: "00:00", end: "00:00" };
+    }
+
+    // Helpers
+    function timeToSeconds(timeStr) {
+      const [h, m] = timeStr.split(":").map(Number);
+      return h * 3600 + m * 60;
+    }
+
+    function formatCountdown(totalSeconds) {
+      if (totalSeconds < 0) totalSeconds = 0;
+      const wholeSec = Math.ceil(totalSeconds);
+      const h = Math.floor(wholeSec / 3600);
+      const m = Math.floor((wholeSec % 3600) / 60);
+      const s = wholeSec % 60;
+      if (h > 0) {
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function getFloorText(room) {
+      if (!room || room === "Спортзал") return "1 этаж";
+      const firstDigit = room.trim()[0];
+      if (firstDigit === "1") return "1 этаж";
+      if (firstDigit === "2") return "2 этаж";
+      if (firstDigit === "3") return "3 этаж";
+      return "Гимназия № 2";
+    }
+
+    // Subgroup Switcher
+    const subgroupBtns = document.querySelectorAll("#subgroupSelector .seg-btn");
+    function updateSubgroupUI() {
+      subgroupBtns.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.sg === subgroup);
+      });
+    }
+    subgroupBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        subgroup = btn.dataset.sg;
+        localStorage.setItem("gym2_9g_subgroup", subgroup);
+        updateSubgroupUI();
+        renderScheduleList();
+        tick();
+      });
+    });
+
+    // Days Navigation (Mon - Sat)
+    function renderDaysNav() {
+      const nav = document.getElementById("daysNav");
+      nav.innerHTML = "";
+      const todayReal = new Date().getDay();
+
+      for (let d = 1; d <= 6; d++) {
+        const dayLessons = SCHEDULE_DATA[d] || [];
+        const lastLesson = dayLessons[dayLessons.length - 1];
+        const lastBell = lastLesson ? getLessonBell(lastLesson) : null;
+        const endStr = lastBell ? lastBell.end : "--:--";
+
+        const btn = document.createElement("button");
+        btn.className = `day-tab ${d === selectedDay ? "active" : ""}`;
+        btn.innerHTML = `
+          <div class="day-tab-top">
+            <span class="day-full-label">${DAY_NAMES[d].full}</span>
+            <span class="day-short-label">${DAY_NAMES[d].short}</span>
+            ${d === todayReal ? '<span class="today-badge">Сегодня</span>' : ''}
+          </div>
+          <div class="day-tab-sub">${dayLessons.length} ур. • ${endStr}</div>
+        `;
+        btn.addEventListener("click", () => {
+          selectedDay = d;
+          renderDaysNav();
+          renderScheduleList();
+        });
+        nav.appendChild(btn);
+      }
+    }
+
+    // Render Schedule List
+    function renderScheduleList() {
+      const listEl = document.getElementById("lessonsList");
+      const dayLessons = (SCHEDULE_DATA[selectedDay] || []).map(resolveLesson);
+      const now = new Date();
+      const todayReal = now.getDay();
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+
+      document.getElementById("selectedDayTitle").textContent = `${DAY_NAMES[selectedDay].full} • 9Г`;
+
+      const lastLesson = dayLessons[dayLessons.length - 1];
+      const lastBell = lastLesson ? getLessonBell(lastLesson) : null;
+      document.getElementById("panelEndTime").textContent = `Финиш всех уроков: ${lastBell ? lastBell.end : '--:--'}`;
+
+      listEl.innerHTML = "";
+
+      dayLessons.forEach((lesson, idx) => {
+        const bell = getLessonBell(lesson);
+        const startSec = timeToSeconds(bell.start);
+        const endSec = timeToSeconds(bell.end);
+
+        let stateClass = "";
+        if (selectedDay === todayReal) {
+          if (nowSec >= endSec) stateClass = "passed";
+          else if (nowSec >= startSec && nowSec < endSec) stateClass = "current";
+        }
+        if (lesson.extra) {
+          stateClass += " extra-lesson";
+        }
+
+        // Next break calculation
+        let breakInfo = "";
+        if (idx < dayLessons.length - 1) {
+          const nextBell = getLessonBell(dayLessons[idx + 1]);
+          if (nextBell) {
+            const breakMins = Math.round((timeToSeconds(nextBell.start) - endSec) / 60);
+            if (breakMins > 0) breakInfo = `• перемена ${breakMins} мин`;
+          }
+        } else {
+          breakInfo = "• домой!";
+        }
+
+        const roomDisplay = lesson.room === "Спортзал" ? "Спортзал" : `каб. ${lesson.room}`;
+
+        const card = document.createElement("div");
+        card.className = `lesson-card ${stateClass}`;
+        card.innerHTML = `
+          <div class="lesson-left">
+            <div class="lesson-num">${lesson.num}</div>
+            <div class="lesson-details">
+              <div class="lesson-name-row">
+                <span class="lesson-name">${lesson.name}</span>
+                <span class="lesson-short ${lesson.extra ? 'dop' : ''}">${lesson.short}</span>
+              </div>
+              <div class="lesson-time-row">
+                <span>${bell.start} – ${bell.end}</span>
+                <span class="break-chip">${breakInfo}</span>
+              </div>
+            </div>
+          </div>
+          <div class="lesson-right">
+            <div class="room-pill ${lesson.split ? 'split' : ''}">${roomDisplay}</div>
+            <div class="floor-hint">${getFloorText(lesson.room)}</div>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    // Live Ticker (uses milliseconds internally for smooth & exact tenth/hundredth-percent updates)
+    function tick() {
+      const now = new Date();
+      const dayOfWeek = now.getDay();
+      const nowMs = ((now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds()) * 1000) + now.getMilliseconds();
+
+      document.getElementById("liveClock").textContent = now.toLocaleTimeString("ru-RU");
+
+      const heroTop = document.getElementById("heroTop");
+      const progressGrid = document.getElementById("progressGrid");
+      const statusPill = document.getElementById("statusPill");
+      const statusText = document.getElementById("statusText");
+      const heroTitle = document.getElementById("heroTitle");
+      const heroSubtitle = document.getElementById("heroSubtitle");
+      const countdownLabel = document.getElementById("countdownLabel");
+      const countdownTimer = document.getElementById("countdownTimer");
+
+      const lessonProgressTitle = document.getElementById("lessonProgressTitle");
+      const lessonProgressPct = document.getElementById("lessonProgressPct");
+      const lessonProgressBar = document.getElementById("lessonProgressBar");
+      const lessonStartEnd = document.getElementById("lessonStartEnd");
+      const lessonDuration = document.getElementById("lessonDuration");
+
+      const dayProgressPct = document.getElementById("dayProgressPct");
+      const dayProgressBar = document.getElementById("dayProgressBar");
+      const lessonsCountInfo = document.getElementById("lessonsCountInfo");
+      const dayFinishTime = document.getElementById("dayFinishTime");
+
+      function setProgressBarsVisible(visible) {
+        progressGrid.style.display = visible ? "grid" : "none";
+        heroTop.classList.toggle("no-bars", !visible);
+      }
+
+      // Sunday check (only Sunday has no lessons)
+      if (dayOfWeek === 0) {
+        setProgressBarsVisible(false);
+        statusPill.className = "status-pill finished";
+        statusText.textContent = "Выходной день";
+        heroTitle.innerHTML = "Уроков нет — отдыхаем!";
+        heroSubtitle.textContent = "Ближайший учебный день — Понедельник (утренний отсчёт с 07:00, 1-й урок в 08:00: Разговоры о важном, каб. 213)";
+        countdownLabel.textContent = "Статус";
+        countdownTimer.textContent = "CHILL";
+        return;
+      }
+
+      const todayLessons = (SCHEDULE_DATA[dayOfWeek] || []).map(resolveLesson);
+      if (todayLessons.length === 0) return;
+
+      const firstBell = getLessonBell(todayLessons[0]);
+      const lastBell = getLessonBell(todayLessons[todayLessons.length - 1]);
+      const morningTimerStartMs = 7 * 3600 * 1000; // 07:00:00 (Пн-Сб)
+      const dayStartMs = timeToSeconds(firstBell.start) * 1000;
+      const dayEndMs = timeToSeconds(lastBell.end) * 1000;
+
+      // Before school/extras start (00:00 - first lesson): hide progress bars
+      if (nowMs < dayStartMs) {
+        setProgressBarsVisible(false);
+        const firstRoom = todayLessons[0].room === "Спортзал" ? "Спортзал" : `каб. ${todayLessons[0].room}`;
+        const isSaturday = dayOfWeek === 6;
+
+        if (nowMs < morningTimerStartMs) {
+          // Before 07:00: waiting for the morning countdown
+          const toSevenSec = (morningTimerStartMs - nowMs) / 1000;
+          statusPill.className = "status-pill finished";
+          statusText.textContent = isSaturday ? "Допы ещё не начались" : "Уроки ещё не начались";
+          heroTitle.innerHTML = `1-й урок: ${todayLessons[0].name} <span class="room-tag">${firstRoom}</span>`;
+          heroSubtitle.textContent = `Утренний отсчёт до начала занятий запустится в 07:00 • Начало в ${firstBell.start}`;
+          countdownLabel.textContent = "До старта таймера (07:00)";
+          countdownTimer.textContent = formatCountdown(toSevenSec);
+        } else {
+          // From 07:00 to first lesson start (08:00 Mon-Fri, 09:00 Sat): active countdown without progress bars
+          const diffSec = (dayStartMs - nowMs) / 1000;
+          statusPill.className = "status-pill break";
+          statusText.textContent = isSaturday ? "Утренний отсчёт до субботних допов" : "Утренний отсчёт до уроков";
+          heroTitle.innerHTML = `1-й урок: ${todayLessons[0].name} <span class="room-tag">${firstRoom}</span>`;
+          heroSubtitle.textContent = `Начало 1-го урока в ${firstBell.start} • Всего сегодня ${todayLessons.length} ур.`;
+          countdownLabel.textContent = "До 1-го урока";
+          countdownTimer.textContent = formatCountdown(diffSec);
+        }
+        return;
+      }
+
+      // Lessons have started: show progress bars
+      setProgressBarsVisible(true);
+
+      lessonsCountInfo.textContent = `Уроков сегодня: ${todayLessons.length}`;
+      dayFinishTime.textContent = `Финиш: ${lastBell.end}`;
+
+      // Overall Day Progress (with millisecond precision to hundredths)
+      let dayPct = 0;
+      if (nowMs <= dayStartMs) dayPct = 0;
+      else if (nowMs >= dayEndMs) dayPct = 100;
+      else dayPct = Math.min(100, Math.max(0, ((nowMs - dayStartMs) / (dayEndMs - dayStartMs)) * 100));
+
+      dayProgressPct.textContent = `${dayPct.toFixed(2)}%`;
+      dayProgressBar.style.width = `${dayPct}%`;
+
+      // After all lessons finished
+      if (nowMs >= dayEndMs) {
+        statusPill.className = "status-pill finished";
+        statusText.textContent = dayOfWeek === 6 ? "Субботние допы завершены" : "Учебный день завершён";
+        heroTitle.innerHTML = "Все уроки на сегодня закончились!";
+        heroSubtitle.textContent = `Последний звонок прозвенел в ${lastBell.end}. Отличного отдыха!`;
+        countdownLabel.textContent = "Финиш";
+        countdownTimer.textContent = "00:00";
+
+        lessonProgressTitle.textContent = "День завершён";
+        lessonProgressPct.textContent = "100.0%";
+        lessonProgressBar.className = "bar-fill";
+        lessonProgressBar.style.width = "100%";
+        lessonStartEnd.textContent = `${firstBell.start} — ${lastBell.end}`;
+        lessonDuration.textContent = "Готово";
+        return;
+      }
+
+      // Inside school day: check lesson or break
+      for (let i = 0; i < todayLessons.length; i++) {
+        const lesson = todayLessons[i];
+        const bell = getLessonBell(lesson);
+        const startMs = timeToSeconds(bell.start) * 1000;
+        const endMs = timeToSeconds(bell.end) * 1000;
+
+        // Currently in lesson
+        if (nowMs >= startMs && nowMs < endMs) {
+          const remainingSec = (endMs - nowMs) / 1000;
+          const totalMs = endMs - startMs;
+          const pct = Math.min(100, Math.max(0, ((nowMs - startMs) / totalMs) * 100));
+
+          const curRoom = lesson.room === "Спортзал" ? "Спортзал" : `каб. ${lesson.room}`;
+          const nextLesson = todayLessons[i + 1];
+          const nextRoom = nextLesson ? (nextLesson.room === "Спортзал" ? "Спортзал" : `каб. ${nextLesson.room}`) : "";
+          const nextText = nextLesson
+            ? `Далее: ${nextLesson.num}-й ур. — ${nextLesson.name} (${nextRoom})`
+            : `Это последний урок сегодня! Финиш в ${bell.end}`;
+
+          statusPill.className = "status-pill";
+          statusText.textContent = `Идёт ${lesson.num}-й урок из ${todayLessons.length}`;
+          heroTitle.innerHTML = `${lesson.name} <span class="room-tag">${curRoom}</span>`;
+          heroSubtitle.textContent = nextText;
+          countdownLabel.textContent = "До конца урока";
+          countdownTimer.textContent = formatCountdown(remainingSec);
+
+          lessonProgressTitle.textContent = `Прогресс ${lesson.num}-го урока`;
+          lessonProgressPct.textContent = `${pct.toFixed(1)}%`;
+          lessonProgressBar.className = "bar-fill";
+          lessonProgressBar.style.width = `${pct}%`;
+          lessonStartEnd.textContent = `${bell.start} — ${bell.end}`;
+          lessonDuration.textContent = `${Math.round(totalMs / 60000)} мин`;
+          return;
+        }
+
+        // Currently in break before next lesson
+        if (i < todayLessons.length - 1) {
+          const nextLesson = todayLessons[i + 1];
+          const nextBell = getLessonBell(nextLesson);
+          const nextStartMs = timeToSeconds(nextBell.start) * 1000;
+
+          if (nowMs >= endMs && nowMs < nextStartMs) {
+            const remainingSec = (nextStartMs - nowMs) / 1000;
+            const totalMs = nextStartMs - endMs;
+            const pct = Math.min(100, Math.max(0, ((nowMs - endMs) / totalMs) * 100));
+            const nextRoom = nextLesson.room === "Спортзал" ? "Спортзал" : `каб. ${nextLesson.room}`;
+
+            statusPill.className = "status-pill break";
+            statusText.textContent = `Перемена после ${lesson.num}-го урока`;
+            heroTitle.innerHTML = `Далее (${nextLesson.num}-й): ${nextLesson.name} <span class="room-tag">${nextRoom}</span>`;
+            heroSubtitle.textContent = `Перемена ${Math.round(totalMs / 60000)} мин • ${getFloorText(nextLesson.room)}`;
+            countdownLabel.textContent = "До звонка";
+            countdownTimer.textContent = formatCountdown(remainingSec);
+
+            lessonProgressTitle.textContent = "Прогресс перемены";
+            lessonProgressPct.textContent = `${pct.toFixed(1)}%`;
+            lessonProgressBar.className = "bar-fill break-fill";
+            lessonProgressBar.style.width = `${pct}%`;
+            lessonStartEnd.textContent = `${bell.end} — ${nextBell.start}`;
+            lessonDuration.textContent = `${Math.round(totalMs / 60000)} мин`;
+            return;
+          }
+        }
+      }
+    }
+
+    // Bells Modal Logic
+    const bellsModal = document.getElementById("bellsModal");
+    const bellsFormContainer = document.getElementById("bellsFormContainer");
+
+    function openModal() {
+      bellsFormContainer.innerHTML = "";
+      bells.forEach((b, index) => {
+        const row = document.createElement("div");
+        row.className = "bell-row";
+        row.innerHTML = `
+          <strong>${b.num} урок${b.num === 8 ? ' (доп)' : ''}</strong>
+          <input type="time" data-idx="${index}" data-field="start" value="${b.start}">
+          <input type="time" data-idx="${index}" data-field="end" value="${b.end}">
+        `;
+        bellsFormContainer.appendChild(row);
+      });
+      bellsModal.classList.add("open");
+    }
+
+    document.getElementById("openBellsModal").addEventListener("click", openModal);
+    document.getElementById("closeBellsModal").addEventListener("click", () => bellsModal.classList.remove("open"));
+
+    document.getElementById("saveBellsBtn").addEventListener("click", () => {
+      const inputs = bellsFormContainer.querySelectorAll("input");
+      inputs.forEach(inp => {
+        const idx = parseInt(inp.dataset.idx);
+        const field = inp.dataset.field;
+        if (inp.value) bells[idx][field] = inp.value;
+      });
+      localStorage.setItem("gym2_9g_bells_v3", JSON.stringify(bells));
+      bellsModal.classList.remove("open");
+      renderDaysNav();
+      renderScheduleList();
+      tick();
+      showToast("Расписание звонков обновлено!");
+    });
+
+    document.getElementById("resetBellsBtn").addEventListener("click", () => {
+      bells = JSON.parse(JSON.stringify(DEFAULT_BELLS));
+      localStorage.removeItem("gym2_9g_bells_v3");
+      openModal();
+      renderDaysNav();
+      renderScheduleList();
+      tick();
+      showToast("Сброшено на ваши звонки (08:00)");
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    // Init
+    updateSubgroupUI();
+    renderDaysNav();
+    renderScheduleList();
+    tick();
+    let lastMinute = new Date().getMinutes();
+    setInterval(() => {
+      tick();
+      const curMin = new Date().getMinutes();
+      if (curMin !== lastMinute) {
+        lastMinute = curMin;
+        renderScheduleList();
+      }
+    }, 200);
+// --- МИКРО-ПАТЧ «ВЕЧНАЯ ВКЛАДКА» ---
+for (let i = 1; i < 9999; i++) clearInterval(i);
+let _lastDay = new Date().getDay(), _lastMin = new Date().getMinutes(), _raf;
+function _eternalLoop() {
+  if (!document.hidden) {
+    const n = new Date();
+    if (n.getDay() !== _lastDay) { _lastDay = n.getDay(); selectedDay = (_lastDay >= 1 && _lastDay <= 6) ? _lastDay : 1; renderDaysNav(); renderScheduleList(); }
+    tick();
+    if (n.getMinutes() !== _lastMin) { _lastMin = n.getMinutes(); renderScheduleList(); }
+  }
+  _raf = requestAnimationFrame(_eternalLoop);
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { cancelAnimationFrame(_raf); } else { tick(); renderScheduleList(); _raf = requestAnimationFrame(_eternalLoop); }
+});
+_raf = requestAnimationFrame(_eternalLoop);
+
+  </script>
+</body>
+</html>
