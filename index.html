@@ -1009,6 +1009,13 @@
     #schedModal input:not([type="checkbox"]):focus {
       border-color: var(--accent-2) !important; box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.18);
     }
+        /* Адаптация карточек с ДЗ и файлами под узкий экран телефона */
+    .lesson-card { align-items: flex-start; gap: 8px; }
+    .lesson-left { min-width: 0; flex: 1; }
+    .lesson-details { min-width: 0; flex: 1; overflow-wrap: break-word; word-break: break-word; }
+    .lesson-right { flex-shrink: 0; }
+    .hw-box { max-width: 100%; overflow-wrap: break-word; word-break: break-word; }
+    .hw-file-link { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom; }
   </style>
 </head>
 <body>
