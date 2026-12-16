@@ -1047,6 +1047,20 @@
       .cal-tag { font-size: 0.52rem; padding: 1px 2px; letter-spacing: -0.02em; }
       .cal-hw-dot { top: 3px; right: 3px; width: 5px; height: 5px; }
     }
+        /* Убираем белые системные стрелочки у поля номера урока и делаем его в стиле интерфейса */
+    #schedModal input[type="number"]::-webkit-inner-spin-button,
+    #schedModal input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    #schedModal input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: var(--accent-2);
+      border-color: rgba(99, 102, 241, 0.35);
+    }
   </style>
 </head>
 <body>
