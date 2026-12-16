@@ -2306,6 +2306,7 @@ window.tick = function() {
   selectedDateStr = prevSel;
 };
 
+
 function renderBellsModeForm(mode) {
   activeBellsMode = mode;
   document.querySelectorAll("#bellsModeBar .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.bmode === mode));
