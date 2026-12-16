@@ -953,6 +953,33 @@
         padding: 4px 7px;
       }
     }
+        /* Календарь до 01.06.2027, статусы дней и ДЗ */
+    .cal-panel { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px; }
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+    .cal-title { font-weight: 700; font-size: 0.95rem; text-transform: capitalize; }
+    .cal-nav-btns { display: flex; gap: 6px; align-items: center; }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 0.72rem; color: var(--text-muted); font-weight: 700; margin-bottom: 6px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .cal-cell { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; min-height: 48px; padding: 5px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.15s ease; position: relative; color: var(--text-primary); font-family: inherit; text-align: left; }
+    .cal-cell:hover { border-color: var(--border-active); background: var(--bg-card-hover); }
+    .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; pointer-events: none; }
+    .cal-cell.sunday { opacity: 0.55; }
+    .cal-cell.today { border-color: var(--accent-2); box-shadow: inset 0 0 0 1px var(--accent-2); }
+    .cal-cell.selected { border-color: var(--accent); background: rgba(99, 102, 241, 0.22); box-shadow: 0 2px 10px var(--accent-glow); }
+    .cal-cell.st-holiday { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.45); }
+    .cal-cell.st-distant { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.45); }
+    .cal-cell.st-cancel { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.45); }
+    .cal-num { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 700; }
+    .cal-tag { font-size: 0.6rem; font-weight: 700; padding: 1px 4px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .cal-hw-dot { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: #38bdf8; }
+    .admin-day-bar { display: none; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); align-items: center; }
+    body.is-admin .admin-day-bar { display: flex; }
+    .hw-box { margin-top: 7px; padding: 7px 9px; border-radius: 8px; background: rgba(6, 182, 212, 0.08); border: 1px solid rgba(6, 182, 212, 0.25); font-size: 0.78rem; color: var(--text-primary); }
+    .hw-files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+    .hw-file-link { display: inline-flex; align-items: center; gap: 4px; font-size: 0.72rem; padding: 3px 7px; border-radius: 6px; background: rgba(99, 102, 241, 0.2); color: #a5b4fc; text-decoration: none; border: 1px solid rgba(99, 102, 241, 0.35); cursor: pointer; }
+    .edit-hw-btn { display: none; background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.4); color: #c7d2fe; border-radius: 7px; padding: 3px 7px; font-size: 0.74rem; cursor: pointer; margin-top: 4px; }
+    body.is-admin .edit-hw-btn { display: inline-flex; align-items: center; gap: 4px; }
+
   </style>
 </head>
 <body>
@@ -1041,8 +1068,29 @@
       </div>
     </section>
 
-    <!-- Day Selector -->
-    <nav class="days-nav" id="daysNav"></nav>
+       <!-- Календарь до 01.06.2027 -->
+    <section class="cal-panel">
+      <div class="cal-header">
+        <div class="cal-title" id="calMonthTitle">Декабрь 2026</div>
+        <div class="cal-nav-btns">
+          <button class="icon-btn" id="calTodayBtn">Сегодня</button>
+          <button class="icon-btn" id="calPrevBtn">&larr;</button>
+          <button class="icon-btn" id="calNextBtn">&rarr;</button>
+        </div>
+      </div>
+      <div class="cal-weekdays">
+        <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="admin-day-bar" id="adminDayBar">
+        <span style="font-size:0.76rem;color:var(--text-secondary);font-weight:600;">Статус даты (<span id="adminDateLabel"></span>):</span>
+        <button class="seg-btn" data-daystatus="">Обычный</button>
+        <button class="seg-btn" data-daystatus="holiday">Каникулы</button>
+        <button class="seg-btn" data-daystatus="distant">Дистант</button>
+        <button class="seg-btn" data-daystatus="cancel">Отмена / Праздник</button>
+      </div>
+    </section>
+
 
     <!-- Main Two-Column Grid -->
     <div class="main-grid">
@@ -1702,5 +1750,25 @@ document.addEventListener("visibilitychange", () => {
 _raf = requestAnimationFrame(_eternalLoop);
 
   </script>
+  <!-- Модальное окно ДЗ (Админ) -->
+<div class="modal-backdrop" id="hwModal">
+  <div class="modal" style="max-width: 440px;">
+    <div class="modal-header">
+      <h2 id="hwModalTitle">Редактировать ДЗ</h2>
+      <button class="close-btn" id="closeHwModal">&times;</button>
+    </div>
+    <textarea id="hwTextInput" rows="3" placeholder="Текст домашнего задания (например: § 15, упр. 124)..." style="width:100%;background:var(--bg-base);border:1px solid var(--border);color:var(--text-primary);padding:10px;border-radius:10px;font-family:inherit;font-size:0.86rem;resize:vertical;margin-bottom:10px;"></textarea>
+    <div style="margin-bottom:10px;">
+      <label style="display:block;font-size:0.78rem;color:var(--text-secondary);margin-bottom:5px;">Прикрепить фото или файл (до 1.5 МБ):</label>
+      <input type="file" id="hwFileInput" multiple style="font-size:0.8rem;color:var(--text-secondary);width:100%;">
+    </div>
+    <div id="hwExistingFiles" class="hw-files" style="margin-bottom:12px;"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="clearHwBtn">Очистить ДЗ</button>
+      <button class="btn-primary" id="saveHwBtn">Сохранить в облако</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
