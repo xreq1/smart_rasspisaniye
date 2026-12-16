@@ -1033,6 +1033,20 @@
         padding-top: 6px; border-top: 1px dashed var(--border);
       }
     }
+        /* Жёсткая фиксация ширины 7 колонок календаря и адаптация статусов под телефон */
+    .cal-panel { max-width: 100%; overflow: hidden; }
+    .cal-weekdays, .cal-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .cal-cell { min-width: 0; overflow: hidden; }
+    .cal-tag { display: block; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    @media (max-width: 520px) {
+      .cal-panel { padding: 10px 8px; }
+      .cal-grid { gap: 3px; }
+      .cal-cell { min-height: 40px; padding: 3px 2px; border-radius: 7px; }
+      .cal-num { font-size: 0.74rem; }
+      .cal-tag { font-size: 0.52rem; padding: 1px 2px; letter-spacing: -0.02em; }
+      .cal-hw-dot { top: 3px; right: 3px; width: 5px; height: 5px; }
+    }
   </style>
 </head>
 <body>
