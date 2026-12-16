@@ -2299,12 +2299,6 @@ window.tick = function() {
   selectedDateStr = prevSel;
 };
 
-  const realToday = toISO(new Date());
-  const prevSel = selectedDateStr;
-  selectedDateStr = realToday;
-  if (typeof origTick === "function") origTick();
-  selectedDateStr = prevSel;
-};
 
 
 function renderBellsModeForm(mode) {
