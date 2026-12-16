@@ -1004,7 +1004,9 @@
         <button class="icon-btn" id="openBellsModal" title="Настроить расписание звонков">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           Звонки
+          
         </button>
+        <button class="icon-btn" id="openAdminModal" title="Админ-панель">&lt;/&gt;</button>
       </div>
     </header>
 
@@ -1769,6 +1771,292 @@ _raf = requestAnimationFrame(_eternalLoop);
     </div>
   </div>
 </div>
+  <script>
+(() => {
+  const FB_URL = "https://firebasedatabase.app";
+  const MIN_MONTH = new Date(2026, 11, 1); // Декабрь 2026
+  const MAX_MONTH = new Date(2027, 5, 1);  // Июнь 2027
+
+  let cloudData = { days: {}, hw: {} };
+  let isAdmin = sessionStorage.getItem("gym2_9g_admin") === "1";
+  if (isAdmin) document.body.classList.add("is-admin");
+
+  function toISO(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  let selectedDateStr = toISO(new Date());
+  let viewDate = new Date();
+  if (viewDate < MIN_MONTH) viewDate = new Date(MIN_MONTH);
+  if (viewDate > MAX_MONTH) viewDate = new Date(MAX_MONTH);
+
+  // Перехватываем старые вызовы renderDaysNav, чтобы ничего не падало
+  window.renderDaysNav = function() { renderCalendar(); };
+
+  // Синхронизация с Firebase
+  async function loadCloud() {
+    try {
+      const res = await fetch(`${FB_URL}/school9g.json`);
+      const data = await res.json();
+      if (data) {
+        cloudData.days = data.days || {};
+        cloudData.hw = data.hw || {};
+        renderCalendar();
+        renderScheduleWithHW();
+      }
+    } catch (e) { console.warn("Firebase offline:", e); }
+  }
+
+  async function saveCloudPath(path, val) {
+    try {
+      await fetch(`${FB_URL}/school9g/${path}.json`, {
+        method: val === null ? "DELETE" : "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: val === null ? null : JSON.stringify(val)
+      });
+    } catch (e) { showToast("Ошибка сети при сохранении!"); }
+  }
+
+  // Активация админки при вводе правильного пароля
+  const adminInput = document.getElementById("adminPassInput");
+  const submitAdminBtn = document.getElementById("submitAdminBtn");
+  function enableAdminUI() {
+    if (adminInput && adminInput.value === "gfhjkm-1") {
+      isAdmin = true;
+      sessionStorage.setItem("gym2_9g_admin", "1");
+      document.body.classList.add("is-admin");
+      renderCalendar();
+      renderScheduleWithHW();
+    }
+  }
+  if (submitAdminBtn) submitAdminBtn.addEventListener("click", enableAdminUI, true);
+  if (adminInput) adminInput.addEventListener("keydown", (e) => { if (e.key === "Enter") enableAdminUI(); }, true);
+
+  // Отрисовка календаря до 01.06.2027
+  const MONTHS_RU = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+  const STATUS_META = {
+    holiday: { label: "Каникулы", cls: "st-holiday" },
+    distant: { label: "Дистант", cls: "st-distant" },
+    cancel:  { label: "Отмена", cls: "st-cancel" }
+  };
+
+  function renderCalendar() {
+    const grid = document.getElementById("calGrid");
+    const titleEl = document.getElementById("calMonthTitle");
+    if (!grid || !titleEl) return;
+
+    const year = viewDate.getFullYear();
+    const month = viewDate.getMonth();
+    titleEl.textContent = `${MONTHS_RU[month]} ${year}`;
+    document.getElementById("adminDateLabel").textContent = selectedDateStr.split("-").reverse().join(".");
+
+    grid.innerHTML = "";
+    const firstDay = new Date(year, month, 1);
+    let startOffset = firstDay.getDay() - 1;
+    if (startOffset < 0) startOffset = 6;
+
+    for (let i = 0; i < startOffset; i++) {
+      const empty = document.createElement("div");
+      empty.className = "cal-cell empty";
+      grid.appendChild(empty);
+    }
+
+    const daysInMonth = (year === 2027 && month === 5) ? 1 : new Date(year, month + 1, 0).getDate();
+    const todayStr = toISO(new Date());
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dObj = new Date(year, month, day);
+      const iso = toISO(dObj);
+      const dow = dObj.getDay();
+      const st = cloudData.days[iso] || "";
+      const hasHw = cloudData.hw[iso] && Object.keys(cloudData.hw[iso]).length > 0;
+
+      const cell = document.createElement("button");
+      cell.className = "cal-cell";
+      if (dow === 0) cell.classList.add("sunday");
+      if (iso === todayStr) cell.classList.add("today");
+      if (iso === selectedDateStr) cell.classList.add("selected");
+      if (st && STATUS_META[st]) cell.classList.add(STATUS_META[st].cls);
+
+      cell.innerHTML = `
+        <span class="cal-num">${day}</span>
+        ${hasHw ? '<span class="cal-hw-dot" title="Есть ДЗ"></span>' : ''}
+        ${st && STATUS_META[st] ? `<span class="cal-tag">${STATUS_META[st].label}</span>` : ''}
+      `;
+
+      cell.addEventListener("click", () => {
+        selectedDateStr = iso;
+        selectedDay = dow === 0 ? 0 : dow;
+        renderCalendar();
+        renderScheduleWithHW();
+      });
+      grid.appendChild(cell);
+    }
+  }
+
+  document.getElementById("calPrevBtn")?.addEventListener("click", () => {
+    const prev = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1);
+    if (prev >= MIN_MONTH) { viewDate = prev; renderCalendar(); }
+  });
+  document.getElementById("calNextBtn")?.addEventListener("click", () => {
+    const next = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1);
+    if (next <= MAX_MONTH) { viewDate = next; renderCalendar(); }
+  });
+  document.getElementById("calTodayBtn")?.addEventListener("click", () => {
+    const now = new Date();
+    selectedDateStr = toISO(now);
+    selectedDay = now.getDay();
+    viewDate = new Date(now.getFullYear(), now.getMonth(), 1);
+    renderCalendar();
+    renderScheduleWithHW();
+  });
+
+  // Смена статуса дня в админке
+  document.querySelectorAll("#adminDayBar .seg-btn").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      if (!isAdmin) return;
+      const st = btn.dataset.daystatus;
+      if (st) cloudData.days[selectedDateStr] = st;
+      else delete cloudData.days[selectedDateStr];
+      renderCalendar();
+      renderScheduleWithHW();
+      await saveCloudPath(`days/${selectedDateStr}`, st || null);
+      showToast("Статус дня сохранён для всех!");
+    });
+  });
+
+  // Расписание + ДЗ + карандашик админа
+  const origRenderSchedule = window.renderScheduleList;
+  function renderScheduleWithHW() {
+    const listEl = document.getElementById("lessonsList");
+    const titleEl = document.getElementById("selectedDayTitle");
+    const [y, m, d] = selectedDateStr.split("-").map(Number);
+    const dObj = new Date(y, m - 1, d);
+    const dow = dObj.getDay();
+    const datePretty = `${String(d).padStart(2,'0')}.${String(m).padStart(2,'0')}.${y}`;
+    const st = cloudData.days[selectedDateStr];
+
+    if (dow === 0 || st === "holiday" || st === "cancel") {
+      if (titleEl) titleEl.textContent = `${datePretty} • ${st === "holiday" ? "Каникулы" : st === "cancel" ? "Уроки отменены" : "Воскресенье"}`;
+      document.getElementById("panelEndTime").textContent = "Выходной";
+      if (listEl) listEl.innerHTML = `<div class="lesson-card" style="justify-content:center;color:var(--text-secondary);padding:20px;">В этот день уроков нет — отдыхаем!</div>`;
+      return;
+    }
+
+    selectedDay = dow;
+    if (typeof origRenderSchedule === "function") origRenderSchedule();
+    if (titleEl) titleEl.textContent = `${DAY_NAMES[dow].full} (${datePretty})${st === "distant" ? " • ДИСТАНТ" : ""}`;
+
+    const dayLessons = (SCHEDULE_DATA[dow] || []).map(resolveLesson);
+    const cards = listEl.querySelectorAll(".lesson-card");
+    const dayHw = cloudData.hw[selectedDateStr] || {};
+
+    cards.forEach((card, idx) => {
+      const lesson = dayLessons[idx];
+      if (!lesson) return;
+      const hwEntry = dayHw[lesson.num];
+      const detailsEl = card.querySelector(".lesson-details");
+
+      if (hwEntry && (hwEntry.text || (hwEntry.files && hwEntry.files.length))) {
+        const hwDiv = document.createElement("div");
+        hwDiv.className = "hw-box";
+        if (hwEntry.text) {
+          const p = document.createElement("div");
+          p.textContent = `ДЗ: ${hwEntry.text}`;
+          hwDiv.appendChild(p);
+        }
+        if (hwEntry.files && hwEntry.files.length) {
+          const filesWrap = document.createElement("div");
+          filesWrap.className = "hw-files";
+          hwEntry.files.forEach(f => {
+            const a = document.createElement("a");
+            a.className = "hw-file-link";
+            a.href = f.data;
+            a.download = f.name;
+            a.textContent = `📎 ${f.name}`;
+            filesWrap.appendChild(a);
+          });
+          hwDiv.appendChild(filesWrap);
+        }
+        detailsEl.appendChild(hwDiv);
+      }
+
+      const editBtn = document.createElement("button");
+      editBtn.className = "edit-hw-btn";
+      editBtn.innerHTML = "✏️ ДЗ";
+      editBtn.addEventListener("click", () => openHwEditor(lesson));
+      detailsEl.appendChild(editBtn);
+    });
+  }
+  window.renderScheduleList = renderScheduleWithHW;
+
+  // Модалка редактирования ДЗ и сжатия файлов
+  let editingLessonNum = null;
+  let tempFiles = [];
+  const hwModal = document.getElementById("hwModal");
+
+  function openHwEditor(lesson) {
+    editingLessonNum = lesson.num;
+    const existing = (cloudData.hw[selectedDateStr] && cloudData.hw[selectedDateStr][lesson.num]) || { text: "", files: [] };
+    document.getElementById("hwModalTitle").textContent = `ДЗ: ${lesson.name} (${selectedDateStr.split("-").reverse().join(".")})`;
+    document.getElementById("hwTextInput").value = existing.text || "";
+    document.getElementById("hwFileInput").value = "";
+    tempFiles = JSON.parse(JSON.stringify(existing.files || []));
+    renderTempFiles();
+    hwModal.classList.add("open");
+  }
+
+  function renderTempFiles() {
+    const box = document.getElementById("hwExistingFiles");
+    box.innerHTML = "";
+    tempFiles.forEach((f, idx) => {
+      const tag = document.createElement("span");
+      tag.className = "hw-file-link";
+      tag.textContent = `📎 ${f.name} ✕`;
+      tag.title = "Нажми, чтобы удалить файл";
+      tag.addEventListener("click", () => { tempFiles.splice(idx, 1); renderTempFiles(); });
+      box.appendChild(tag);
+    });
+  }
+
+  document.getElementById("hwFileInput")?.addEventListener("change", async (e) => {
+  for (const file of e.target.files) {
+if (file.size > 2 * 1024 * 1024) { showToast(Файл ${file.name} больше 2 МБ!); continue; }
+const dataUrl = await new Promise(res => {
+const r = new FileReader();
+r.onload = () => res(r.result);
+r.readAsDataURL(file);
+});
+tempFiles.push({ name: file.name, data: dataUrl });
+}
+renderTempFiles();
+});
+document.getElementById("closeHwModal")?.addEventListener("click", () => hwModal.classList.remove("open"));
+document.getElementById("clearHwBtn")?.addEventListener("click", async () => {
+if (cloudData.hw[selectedDateStr]) delete cloudData.hw[selectedDateStr][editingLessonNum];
+hwModal.classList.remove("open");
+renderCalendar();
+renderScheduleWithHW();
+await saveCloudPath(hw/${selectedDateStr}/${editingLessonNum}, null);
+showToast("ДЗ удалено!");
+});
+document.getElementById("saveHwBtn")?.addEventListener("click", async () => {
+const txt = document.getElementById("hwTextInput").value.trim();
+if (!cloudData.hw[selectedDateStr]) cloudData.hw[selectedDateStr] = {};
+const payload = { text: txt, files: tempFiles };
+cloudData.hw[selectedDateStr][editingLessonNum] = payload;
+hwModal.classList.remove("open");
+renderCalendar();
+renderScheduleWithHW();
+await saveCloudPath(hw/${selectedDateStr}/${editingLessonNum}, payload);
+showToast("ДЗ и файлы сохранены в облако!");
+});
+// Запуск
+renderCalendar();
+renderScheduleWithHW();
+loadCloud();
+setInterval(loadCloud, 15000); // Автообновление у друга каждые 15 сек
+})(); </script>
 
 </body>
 </html>
