@@ -979,7 +979,36 @@
     .hw-file-link { display: inline-flex; align-items: center; gap: 4px; font-size: 0.72rem; padding: 3px 7px; border-radius: 6px; background: rgba(99, 102, 241, 0.2); color: #a5b4fc; text-decoration: none; border: 1px solid rgba(99, 102, 241, 0.35); cursor: pointer; }
     .edit-hw-btn { display: none; background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.4); color: #c7d2fe; border-radius: 7px; padding: 3px 7px; font-size: 0.74rem; cursor: pointer; margin-top: 4px; }
     body.is-admin .edit-hw-btn { display: inline-flex; align-items: center; gap: 4px; }
+        /* Кастомный тёмный скроллбар для всего сайта и модальных окон */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.35); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+    * { scrollbar-width: thin; scrollbar-color: rgba(99, 102, 241, 0.35) var(--bg-base); }
 
+    /* Кастомные неоновые чекбоксы (галочки) и фокус полей в редакторе */
+    #schedModal input[type="checkbox"] {
+      appearance: none; -webkit-appearance: none;
+      width: 16px; height: 16px;
+      background: var(--bg-base); border: 1px solid rgba(99, 102, 241, 0.45);
+      border-radius: 5px; cursor: pointer; position: relative;
+      display: inline-grid; place-content: center; vertical-align: middle;
+      margin-right: 5px; transition: all 0.15s ease;
+    }
+    #schedModal input[type="checkbox"]:hover { border-color: var(--accent-2); }
+    #schedModal input[type="checkbox"]:checked {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent; box-shadow: 0 0 8px var(--accent-glow);
+    }
+    #schedModal input[type="checkbox"]:checked::after {
+      content: "✓"; color: #fff; font-size: 11px; font-weight: 900; line-height: 1;
+    }
+    #schedModal input:not([type="checkbox"]) {
+      transition: border-color 0.15s ease, box-shadow 0.15s ease; outline: none;
+    }
+    #schedModal input:not([type="checkbox"]):focus {
+      border-color: var(--accent-2) !important; box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.18);
+    }
   </style>
 </head>
 <body>
