@@ -1752,6 +1752,23 @@ document.addEventListener("visibilitychange", () => {
 _raf = requestAnimationFrame(_eternalLoop);
 
   </script>
+  <!-- Окно входа в админку -->
+<div class="modal-backdrop" id="adminModal">
+  <div class="modal" style="max-width: 360px;">
+    <div class="modal-header">
+      <h2>&lt;/&gt; Админ-доступ</h2>
+      <button class="close-btn" id="closeAdminModal">&times;</button>
+    </div>
+    <p id="adminMsg" style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">
+      Введите пароль для доступа к панели управления:
+    </p>
+    <input type="password" id="adminPassInput" placeholder="Пароль..." style="width: 100%; background: var(--bg-base); border: 1px solid var(--border); color: var(--text-primary); padding: 10px 12px; border-radius: 10px; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; outline: none;">
+    <div class="modal-actions">
+      <button class="btn-secondary" id="cancelAdminBtn">Отмена</button>
+      <button class="btn-primary" id="submitAdminBtn">Войти</button>
+    </div>
+  </div>
+</div>
   <!-- Модальное окно ДЗ (Админ) -->
 <div class="modal-backdrop" id="hwModal">
   <div class="modal" style="max-width: 440px;">
