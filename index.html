@@ -1769,6 +1769,21 @@ _raf = requestAnimationFrame(_eternalLoop);
     </div>
   </div>
 </div>
+<!-- Модальное окно редактора расписания (Админ) -->
+<div class="modal-backdrop" id="schedModal">
+  <div class="modal" style="max-width: 560px; max-height: 88vh; overflow-y: auto;">
+    <div class="modal-header">
+      <h2 id="schedModalTitle">Редактор расписания</h2>
+      <button class="close-btn" id="closeSchedModal">&times;</button>
+    </div>
+    <div id="schedRowsContainer" style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px;"></div>
+    <button class="btn-secondary" id="addLessonRowBtn" style="width:100%;margin-bottom:10px;border-style:dashed;">+ Добавить урок</button>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="resetSchedDayBtn">Сброс дня</button>
+      <button class="btn-primary" id="saveSchedBtn">Сохранить в облако</button>
+    </div>
+  </div>
+</div>
   <!-- Модальное окно ДЗ (Админ) -->
 <div class="modal-backdrop" id="hwModal">
   <div class="modal" style="max-width: 440px;">
@@ -1795,7 +1810,8 @@ _raf = requestAnimationFrame(_eternalLoop);
 (() => {
 const FB_URL = "https://smart-rasspisaniye-default-rtdb" + ".europe-west1.firebasedatabase.app";
 const MIN_MONTH = new Date(2026, 11, 1), MAX_MONTH = new Date(2027, 5, 1);
-let cloudData = { days: {}, hw: {} }, isAdmin = sessionStorage.getItem("gym2_9g_admin") === "1";
+let cloudData = { days: {}, hw: {}, schedule: null }, isAdmin = sessionStorage.getItem("gym2_9g_admin") === "1";
+const BASE_SCHEDULE = JSON.parse(JSON.stringify(SCHEDULE_DATA));
 if (isAdmin) document.body.classList.add("is-admin");
 const toISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 let selectedDateStr = toISO(new Date()), viewDate = new Date();
@@ -1806,7 +1822,11 @@ window.renderDaysNav = () => renderCalendar();
 async function loadCloud() {
   try {
     const d = await (await fetch(`${FB_URL}/school9g.json`)).json();
-    if (d) { cloudData.days = d.days || {}; cloudData.hw = d.hw || {}; renderCalendar(); renderScheduleWithHW(); }
+    if (d) {
+  cloudData.days = d.days || {}; cloudData.hw = d.hw || {};
+  if (d.schedule) { Object.keys(SCHEDULE_DATA).forEach(k => delete SCHEDULE_DATA[k]); Object.assign(SCHEDULE_DATA, d.schedule); }
+  renderCalendar(); renderScheduleWithHW(); if (typeof tick === "function") tick();
+}
   } catch (e) {}
 }
 async function saveCloudPath(path, val) {
@@ -1979,7 +1999,113 @@ document.getElementById("saveHwBtn")?.addEventListener("click", async () => {
   await saveCloudPath(`hw/${selectedDateStr}/${editingLessonNum}`, payload);
   if (typeof showToast === "function") showToast("ДЗ сохранено в облако!");
 });
+// Редактор расписания с подгруппами
+const schedModal = document.getElementById("schedModal");
+let editDow = 1, draftLessons = [];
 
+function injectSchedEditBtn() {
+  const titleEl = document.getElementById("selectedDayTitle");
+  if (!titleEl || !isAdmin) return;
+  const [, m, d] = selectedDateStr.split("-").map(Number);
+  const dow = new Date(Number(selectedDateStr.slice(0,4)), m - 1, d).getDay();
+  if (dow === 0) return;
+  const btn = document.createElement("button");
+  btn.className = "edit-hw-btn";
+  btn.style.marginLeft = "8px";
+  btn.innerHTML = "⚙️ Ред. расписание";
+  btn.onclick = () => openSchedEditor(dow);
+  titleEl.appendChild(btn);
+}
+const _prevRender = renderScheduleWithHW;
+renderScheduleWithHW = function() { _prevRender(); injectSchedEditBtn(); };
+window.renderScheduleList = renderScheduleWithHW;
+
+function openSchedEditor(dow) {
+  editDow = dow;
+  document.getElementById("schedModalTitle").textContent = `Расписание: ${DAY_NAMES[dow].full}`;
+  draftLessons = JSON.parse(JSON.stringify(SCHEDULE_DATA[dow] || []));
+  renderSchedRows();
+  schedModal.classList.add("open");
+}
+
+function renderSchedRows() {
+  const box = document.getElementById("schedRowsContainer");
+  box.innerHTML = "";
+  const inpStyle = "background:var(--bg-base);border:1px solid var(--border);color:var(--text-primary);padding:6px 8px;border-radius:8px;font-size:0.8rem;width:100%;";
+  draftLessons.forEach((l, idx) => {
+    const row = document.createElement("div");
+    row.style.cssText = "background:var(--bg-card);border:1px solid var(--border);padding:10px;border-radius:10px;display:flex;flex-direction:column;gap:6px;";
+    row.innerHTML = `
+      <div style="display:flex;gap:6px;align-items:center;">
+        <input type="number" value="${l.num}" data-f="num" style="${inpStyle}width:52px;text-align:center;" title="№ урока">
+        <input type="text" value="${l.name || ''}" data-f="name" placeholder="Предмет" style="${inpStyle}">
+        <input type="text" value="${l.short || ''}" data-f="short" placeholder="Кратко" style="${inpStyle}width:85px;">
+        <input type="text" value="${l.room || ''}" data-f="room" placeholder="Каб." style="${inpStyle}width:72px;">
+        <button data-del="${idx}" style="background:rgba(239,68,68,0.2);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;border-radius:7px;padding:5px 8px;cursor:pointer;">✕</button>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;font-size:0.76rem;color:var(--text-secondary);">
+        <label style="cursor:pointer;"><input type="checkbox" data-f="split" ${l.split ? 'checked' : ''}> По подгруппам</label>
+        <label style="cursor:pointer;"><input type="checkbox" data-f="extra" ${l.extra ? 'checked' : ''}> Доп. занятие</label>
+      </div>
+      <div class="sub-fields" style="display:${l.split ? 'grid' : 'none'};grid-template-columns:1fr 1fr;gap:6px;padding-top:4px;border-top:1px dashed var(--border);">
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <span style="font-size:0.7rem;color:#38bdf8;">1 подгруппа:</span>
+          <input type="text" value="${l.sub1?.name || ''}" data-sub="1" data-sf="name" placeholder="Предмет (1 подгр)" style="${inpStyle}">
+          <div style="display:flex;gap:4px;">
+            <input type="text" value="${l.sub1?.short || ''}" data-sub="1" data-sf="short" placeholder="Кратко" style="${inpStyle}">
+            <input type="text" value="${l.sub1?.room || ''}" data-sub="1" data-sf="room" placeholder="Каб." style="${inpStyle}width:65px;">
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <span style="font-size:0.7rem;color:#a78bfa;">2 подгруппа:</span>
+          <input type="text" value="${l.sub2?.name || ''}" data-sub="2" data-sf="name" placeholder="Предмет (2 подгр)" style="${inpStyle}">
+          <div style="display:flex;gap:4px;">
+            <input type="text" value="${l.sub2?.short || ''}" data-sub="2" data-sf="short" placeholder="Кратко" style="${inpStyle}">
+            <input type="text" value="${l.sub2?.room || ''}" data-sub="2" data-sf="room" placeholder="Каб." style="${inpStyle}width:65px;">
+          </div>
+        </div>
+      </div>
+    `;
+    row.querySelectorAll("input").forEach(inp => {
+      inp.addEventListener("input", () => {
+        if (inp.dataset.sub) {
+          const key = inp.dataset.sub === "1" ? "sub1" : "sub2";
+          if (!l[key]) l[key] = { name: "", short: "", room: "" };
+          l[key][inp.dataset.sf] = inp.value;
+        } else if (inp.type === "checkbox") {
+          l[inp.dataset.f] = inp.checked;
+          if (inp.dataset.f === "split") {
+            if (inp.checked && !l.sub1) { l.sub1 = { name: l.name, short: l.short, room: "" }; l.sub2 = { name: l.name, short: l.short, room: "" }; }
+            renderSchedRows();
+          }
+        } else {
+          l[inp.dataset.f] = inp.dataset.f === "num" ? Number(inp.value) : inp.value;
+        }
+      });
+    });
+    row.querySelector("[data-del]").onclick = () => { draftLessons.splice(idx, 1); renderSchedRows(); };
+    box.appendChild(row);
+  });
+}
+
+document.getElementById("addLessonRowBtn")?.addEventListener("click", () => {
+  const nextNum = draftLessons.length ? Math.max(...draftLessons.map(x => x.num)) + 1 : 1;
+  draftLessons.push({ num: nextNum, name: "Новый предмет", short: "предм.", room: "213", split: false, extra: false });
+  renderSchedRows();
+});
+document.getElementById("closeSchedModal")?.addEventListener("click", () => schedModal.classList.remove("open"));
+document.getElementById("resetSchedDayBtn")?.addEventListener("click", () => {
+  draftLessons = JSON.parse(JSON.stringify(BASE_SCHEDULE[editDow] || []));
+  renderSchedRows();
+});
+document.getElementById("saveSchedBtn")?.addEventListener("click", async () => {
+  draftLessons.sort((a, b) => a.num - b.num);
+  SCHEDULE_DATA[editDow] = JSON.parse(JSON.stringify(draftLessons));
+  schedModal.classList.remove("open");
+  renderCalendar(); renderScheduleWithHW(); if (typeof tick === "function") tick();
+  await saveCloudPath(`schedule/${editDow}`, SCHEDULE_DATA[editDow]);
+  if (typeof showToast === "function") showToast("Расписание дня сохранено для всех!");
+});
 renderCalendar(); renderScheduleWithHW(); if (typeof tick === "function") tick(); loadCloud(); setInterval(loadCloud, 15000);
 })();
 </script>
