@@ -1269,6 +1269,11 @@
       <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 12px;">
         Установлены ваши точные звонки (начало в 08:00, 8-й урок допов по средам 14:30–15:15). Субботние допы идут по своему времени (09:00–09:45 и 09:50–10:35).
       </p>
+          <div id="bellsModeBar" style="display:flex;gap:5px;margin-bottom:12px;background:var(--bg-base);padding:4px;border-radius:10px;border:1px solid var(--border);">
+      <button type="button" class="seg-btn active" data-bmode="all" style="flex:1;font-size:0.75rem;padding:6px;">Все дни</button>
+      <button type="button" class="seg-btn" data-bmode="date" id="bellsDateTabBtn" style="flex:1;font-size:0.75rem;padding:6px;">На дату</button>
+      <button type="button" class="seg-btn" data-bmode="sat" style="flex:1;font-size:0.75rem;padding:6px;">Суббота</button>
+    </div>
       <div id="bellsFormContainer"></div>
       <div class="modal-actions">
         <button class="btn-secondary" id="resetBellsBtn">Сбросить</button>
