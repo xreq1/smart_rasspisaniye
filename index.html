@@ -2020,6 +2020,7 @@ function renderScheduleWithHW() {
   if (titleEl) titleEl.textContent = `${DAY_NAMES[dow].full} (${datePretty})${st === "distant" ? " • ДИСТАНТ" : ""}`;
   const rawDayList = (cloudData.schedDates && cloudData.schedDates[selectedDateStr]) ? cloudData.schedDates[selectedDateStr] : (SCHEDULE_DATA[dow] || []);
   const dayLessons = rawDayList.map(resolveLesson);
+  const cards = listEl.querySelectorAll(".lesson-card"), dayHw = cloudData.hw[selectedDateStr] || {};  
   cards.forEach((card, idx) => {
     const lesson = dayLessons[idx]; if (!lesson) return;
     const hwEntry = dayHw[lesson.num], detailsEl = card.querySelector(".lesson-details"); if (!detailsEl) return;
