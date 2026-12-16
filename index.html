@@ -1061,6 +1061,8 @@
       color: var(--accent-2);
       border-color: rgba(99, 102, 241, 0.35);
     }
+        /* Кнопка звонков доступна только в режиме админа */
+    #openBellsModal { display: none !important; }
   </style>
 </head>
 <body>
@@ -1171,6 +1173,10 @@
         <button class="seg-btn" data-daystatus="holiday">Каникулы</button>
         <button class="seg-btn" data-daystatus="distant">Дистант</button>
         <button class="seg-btn" data-daystatus="cancel">Отмена / Праздник</button>
+        <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="icon-btn" id="adminBellsBtn" style="font-size:0.75rem;padding:5px 9px;">🔔 Звонки</button>
+          <button class="icon-btn" id="adminLogoutBtn" style="font-size:0.75rem;padding:5px 9px;border-color:rgba(239,68,68,0.45);color:#fca5a5;">Выйти</button>
+        </div>
       </div>
     </section>
 
@@ -1906,6 +1912,7 @@ async function loadCloud() {
     if (d) {
   cloudData.days = d.days || {}; cloudData.hw = d.hw || {};
   if (d.schedule) { Object.keys(SCHEDULE_DATA).forEach(k => delete SCHEDULE_DATA[k]); Object.assign(SCHEDULE_DATA, d.schedule); }
+  if (d.bells) { bells = d.bells; localStorage.setItem("gym2_9g_bells_v3", JSON.stringify(bells)); }
   renderCalendar(); renderScheduleWithHW(); if (typeof tick === "function") tick();
 }
   } catch (e) {}
@@ -2186,6 +2193,27 @@ document.getElementById("saveSchedBtn")?.addEventListener("click", async () => {
   renderCalendar(); renderScheduleWithHW(); if (typeof tick === "function") tick();
   await saveCloudPath(`schedule/${editDow}`, SCHEDULE_DATA[editDow]);
   if (typeof showToast === "function") showToast("Расписание дня сохранено для всех!");
+});
+// Перенос звонков в админку и выход из режима админа
+document.getElementById("adminBellsBtn")?.addEventListener("click", () => {
+  document.getElementById("openBellsModal")?.click();
+});
+
+document.getElementById("adminLogoutBtn")?.addEventListener("click", () => {
+  isAdmin = false;
+  sessionStorage.removeItem("gym2_9g_admin");
+  document.body.classList.remove("is-admin");
+  renderCalendar();
+  renderScheduleWithHW();
+  if (typeof showToast === "function") showToast("Вы вышли из режима админа.");
+});
+// Синхронизация звонков с Firebase для всех пользователей
+document.getElementById("saveBellsBtn")?.addEventListener("click", async () => {
+  await saveCloudPath("bells", bells);
+});
+
+document.getElementById("resetBellsBtn")?.addEventListener("click", async () => {
+  await saveCloudPath("bells", null);
 });
 renderCalendar(); renderScheduleWithHW(); if (typeof tick === "function") tick(); loadCloud(); setInterval(loadCloud, 15000);
 })();
