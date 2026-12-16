@@ -2393,7 +2393,19 @@ if (resetBellsBtn) {
 document.getElementById("resetBellsBtn")?.addEventListener("click", async () => {
   await saveCloudPath("bells", null);
 });
-renderCalendar(); renderScheduleWithHW(); if (typeof tick === "function") tick(); loadCloud(); setInterval(loadCloud, 15000);
+renderCalendar(); renderScheduleWithHW();
+loadCloud(); setInterval(loadCloud, 15000);
+
+let _rafTick;
+function _liveClockLoop() {
+  if (!document.hidden && typeof tick === "function") tick();
+  _rafTick = requestAnimationFrame(_liveClockLoop);
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) cancelAnimationFrame(_rafTick);
+  else _rafTick = requestAnimationFrame(_liveClockLoop);
+});
+_rafTick = requestAnimationFrame(_liveClockLoop);
 })();
 </script>
 </body>
