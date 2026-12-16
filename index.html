@@ -1897,7 +1897,7 @@ _raf = requestAnimationFrame(_eternalLoop);
 (() => {
 const FB_URL = "https://smart-rasspisaniye-default-rtdb" + ".europe-west1.firebasedatabase.app";
 const MIN_MONTH = new Date(2026, 11, 1), MAX_MONTH = new Date(2027, 5, 1);
-let cloudData = { days: {}, hw: {}, schedule: null }, isAdmin = sessionStorage.getItem("gym2_9g_admin") === "1";
+let cloudData = { days: {}, hw: {}, schedule: null, bellsAll: null, bellsSat: null, bellsDates: {} }, isAdmin = sessionStorage.getItem("gym2_9g_admin") === "1";
 const BASE_SCHEDULE = JSON.parse(JSON.stringify(SCHEDULE_DATA));
 if (isAdmin) document.body.classList.add("is-admin");
 const toISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1912,7 +1912,9 @@ async function loadCloud() {
     if (d) {
   cloudData.days = d.days || {}; cloudData.hw = d.hw || {};
   if (d.schedule) { Object.keys(SCHEDULE_DATA).forEach(k => delete SCHEDULE_DATA[k]); Object.assign(SCHEDULE_DATA, d.schedule); }
-  if (d.bells) { bells = d.bells; localStorage.setItem("gym2_9g_bells_v3", JSON.stringify(bells)); }
+  if (d.bellsAll) { cloudData.bellsAll = d.bellsAll; bells = d.bellsAll; localStorage.setItem("gym2_9g_bells_v3", JSON.stringify(bells)); }
+  if (d.bellsSat) cloudData.bellsSat = d.bellsSat;
+  if (d.bellsDates) cloudData.bellsDates = d.bellsDates;
   renderCalendar(); renderScheduleWithHW(); if (typeof tick === "function") tick();
 }
   } catch (e) {}
@@ -2207,10 +2209,126 @@ document.getElementById("adminLogoutBtn")?.addEventListener("click", () => {
   renderScheduleWithHW();
   if (typeof showToast === "function") showToast("Вы вышли из режима админа.");
 });
-// Синхронизация звонков с Firebase для всех пользователей
-document.getElementById("saveBellsBtn")?.addEventListener("click", async () => {
-  await saveCloudPath("bells", bells);
+// 3 типа звонков: Все дни / Конкретная дата / Суббота
+let activeBellsMode = "all";
+const origGetLessonBell = window.getLessonBell;
+
+window.getLessonBell = function(lesson, customIso) {
+  const iso = customIso || selectedDateStr;
+  const [y, m, d] = iso.split("-").map(Number);
+  const dow = new Date(y, m - 1, d).getDay();
+
+  // Приоритет 1: звонки на конкретную дату
+  if (cloudData.bellsDates && cloudData.bellsDates[iso]) {
+    const found = cloudData.bellsDates[iso].find(b => b.num === lesson.num);
+    if (found) return { start: found.start, end: found.end };
+  }
+  // Приоритет 2: звонки на субботу
+  if (dow === 6 && cloudData.bellsSat) {
+    const found = cloudData.bellsSat.find(b => b.num === lesson.num);
+    if (found) return { start: found.start, end: found.end };
+  }
+  // Приоритет 3: общие звонки на все дни
+  return origGetLessonBell(lesson);
+};
+
+// Переопределяем tick(), чтобы живой таймер учитывал сегодняшнюю дату и субботу
+const origTick = window.tick;
+window.tick = function() {
+  const realToday = toISO(new Date());
+  const prevSel = selectedDateStr;
+  selectedDateStr = realToday;
+  if (typeof origTick === "function") origTick();
+  selectedDateStr = prevSel;
+};
+
+function renderBellsModeForm(mode) {
+  activeBellsMode = mode;
+  document.querySelectorAll("#bellsModeBar .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.bmode === mode));
+  const dateBtn = document.getElementById("bellsDateTabBtn");
+  if (dateBtn) dateBtn.textContent = `На ${selectedDateStr.split("-").reverse().slice(0,2).join(".")}`;
+
+  let sourceList = bells;
+  if (mode === "date" && cloudData.bellsDates[selectedDateStr]) sourceList = cloudData.bellsDates[selectedDateStr];
+  else if (mode === "sat" && cloudData.bellsSat) sourceList = cloudData.bellsSat;
+
+  const container = document.getElementById("bellsFormContainer");
+  if (!container) return;
+  container.innerHTML = "";
+  sourceList.forEach((b, index) => {
+    const row = document.createElement("div");
+    row.className = "bell-row";
+    row.innerHTML = `
+      <strong>${b.num} урок${b.num === 8 ? ' (доп)' : ''}</strong>
+      <input type="time" data-idx="${index}" data-field="start" value="${b.start}">
+      <input type="time" data-idx="${index}" data-field="end" value="${b.end}">
+    `;
+    container.appendChild(row);
+  });
+}
+
+document.querySelectorAll("#bellsModeBar .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => renderBellsModeForm(btn.dataset.bmode));
 });
+
+document.getElementById("openBellsModal")?.addEventListener("click", () => {
+  setTimeout(() => renderBellsModeForm("all"), 10);
+});
+
+// Перехватываем сохранение и сброс для выбранного типа звонков
+const saveBellsBtn = document.getElementById("saveBellsBtn");
+const resetBellsBtn = document.getElementById("resetBellsBtn");
+
+if (saveBellsBtn) {
+  const cloneSave = saveBellsBtn.cloneNode(true);
+  saveBellsBtn.parentNode.replaceChild(cloneSave, saveBellsBtn);
+  cloneSave.addEventListener("click", async () => {
+    const updated = JSON.parse(JSON.stringify(bells));
+    document.querySelectorAll("#bellsFormContainer input").forEach(inp => {
+      const idx = parseInt(inp.dataset.idx), field = inp.dataset.field;
+      if (inp.value && updated[idx]) updated[idx][field] = inp.value;
+    });
+
+    if (activeBellsMode === "all") {
+      bells = updated;
+      cloudData.bellsAll = updated;
+      localStorage.setItem("gym2_9g_bells_v3", JSON.stringify(bells));
+      await saveCloudPath("bellsAll", updated);
+    } else if (activeBellsMode === "sat") {
+      cloudData.bellsSat = updated;
+      await saveCloudPath("bellsSat", updated);
+    } else if (activeBellsMode === "date") {
+      cloudData.bellsDates[selectedDateStr] = updated;
+      await saveCloudPath(`bellsDates/${selectedDateStr}`, updated);
+    }
+
+    document.getElementById("bellsModal").classList.remove("open");
+    renderCalendar(); renderScheduleWithHW(); if (typeof tick === "function") tick();
+    if (typeof showToast === "function") showToast("Звонки сохранены в облако!");
+  });
+}
+
+if (resetBellsBtn) {
+  const cloneReset = resetBellsBtn.cloneNode(true);
+  resetBellsBtn.parentNode.replaceChild(cloneReset, resetBellsBtn);
+  cloneReset.addEventListener("click", async () => {
+    if (activeBellsMode === "all") {
+      bells = JSON.parse(JSON.stringify(DEFAULT_BELLS));
+      cloudData.bellsAll = null;
+      localStorage.removeItem("gym2_9g_bells_v3");
+      await saveCloudPath("bellsAll", null);
+    } else if (activeBellsMode === "sat") {
+      cloudData.bellsSat = null;
+      await saveCloudPath("bellsSat", null);
+    } else if (activeBellsMode === "date") {
+      delete cloudData.bellsDates[selectedDateStr];
+      await saveCloudPath(`bellsDates/${selectedDateStr}`, null);
+    }
+    renderBellsModeForm(activeBellsMode);
+    renderCalendar(); renderScheduleWithHW(); if (typeof tick === "function") tick();
+    if (typeof showToast === "function") showToast("Звонки сброшены!");
+  });
+}
 
 document.getElementById("resetBellsBtn")?.addEventListener("click", async () => {
   await saveCloudPath("bells", null);
