@@ -1868,6 +1868,10 @@ _raf = requestAnimationFrame(_eternalLoop);
       <h2 id="schedModalTitle">Редактор расписания</h2>
       <button class="close-btn" id="closeSchedModal">&times;</button>
     </div>
+        <div id="schedModeBar" style="display:flex;gap:5px;margin-bottom:12px;background:var(--bg-base);padding:4px;border-radius:10px;border:1px solid var(--border);">
+      <button type="button" class="seg-btn active" data-smode="date" id="schedDateTabBtn" style="flex:1;font-size:0.75rem;padding:6px;">Только на дату</button>
+      <button type="button" class="seg-btn" data-smode="week" id="schedWeekTabBtn" style="flex:1;font-size:0.75rem;padding:6px;">Все недели</button>
+    </div>
     <div id="schedRowsContainer" style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px;"></div>
     <button class="btn-secondary" id="addLessonRowBtn" style="width:100%;margin-bottom:10px;border-style:dashed;">+ Добавить урок</button>
     <div class="modal-actions">
@@ -1902,7 +1906,7 @@ _raf = requestAnimationFrame(_eternalLoop);
 (() => {
 const FB_URL = "https://smart-rasspisaniye-default-rtdb" + ".europe-west1.firebasedatabase.app";
 const MIN_MONTH = new Date(2026, 11, 1), MAX_MONTH = new Date(2027, 5, 1);
-let cloudData = { days: {}, hw: {}, schedule: null, bellsAll: null, bellsSat: null, bellsDates: {} }, isAdmin = sessionStorage.getItem("gym2_9g_admin") === "1";
+let cloudData = { days: {}, hw: {}, schedule: null, schedDates: {}, bellsAll: null, bellsSat: null, bellsDates: {} }, isAdmin = sessionStorage.getItem("gym2_9g_admin") === "1", activeSchedMode = "date";
 const BASE_SCHEDULE = JSON.parse(JSON.stringify(SCHEDULE_DATA));
 if (isAdmin) document.body.classList.add("is-admin");
 const toISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1917,6 +1921,7 @@ async function loadCloud() {
     if (d) {
   cloudData.days = d.days || {}; cloudData.hw = d.hw || {};
   if (d.schedule) { Object.keys(SCHEDULE_DATA).forEach(k => delete SCHEDULE_DATA[k]); Object.assign(SCHEDULE_DATA, d.schedule); }
+  if (d.schedDates) cloudData.schedDates = d.schedDates;
   if (d.bellsAll) { cloudData.bellsAll = d.bellsAll; bells = d.bellsAll; localStorage.setItem("gym2_9g_bells_v3", JSON.stringify(bells)); }
   if (d.bellsSat) cloudData.bellsSat = d.bellsSat;
   if (d.bellsDates) cloudData.bellsDates = d.bellsDates;
@@ -2008,9 +2013,13 @@ function renderScheduleWithHW() {
     return;
   }
   selectedDay = dow;
+  const backupDay = SCHEDULE_DATA[dow];
+  if (cloudData.schedDates && cloudData.schedDates[selectedDateStr]) SCHEDULE_DATA[dow] = cloudData.schedDates[selectedDateStr];
   if (typeof origRenderSchedule === "function") origRenderSchedule();
+  SCHEDULE_DATA[dow] = backupDay;
   if (titleEl) titleEl.textContent = `${DAY_NAMES[dow].full} (${datePretty})${st === "distant" ? " • ДИСТАНТ" : ""}`;
-  const dayLessons = (SCHEDULE_DATA[dow] || []).map(resolveLesson), cards = listEl.querySelectorAll(".lesson-card"), dayHw = cloudData.hw[selectedDateStr] || {};
+  const rawDayList = (cloudData.schedDates && cloudData.schedDates[selectedDateStr]) ? cloudData.schedDates[selectedDateStr] : (SCHEDULE_DATA[dow] || []);
+  const dayLessons = rawDayList.map(resolveLesson);
   cards.forEach((card, idx) => {
     const lesson = dayLessons[idx]; if (!lesson) return;
     const hwEntry = dayHw[lesson.num], detailsEl = card.querySelector(".lesson-details"); if (!detailsEl) return;
@@ -2115,13 +2124,33 @@ const _prevRender = renderScheduleWithHW;
 renderScheduleWithHW = function() { _prevRender(); injectSchedEditBtn(); };
 window.renderScheduleList = renderScheduleWithHW;
 
+function setSchedEditorMode(mode) {
+  activeSchedMode = mode;
+  document.querySelectorAll("#schedModeBar .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.smode === mode));
+  const datePretty = selectedDateStr.split("-").reverse().slice(0,2).join(".");
+  const dBtn = document.getElementById("schedDateTabBtn"), wBtn = document.getElementById("schedWeekTabBtn");
+  if (dBtn) dBtn.textContent = `Только на ${datePretty}`;
+  if (wBtn) wBtn.textContent = `Все недели (${DAY_NAMES[editDow].short})`;
+
+  if (mode === "date" && cloudData.schedDates && cloudData.schedDates[selectedDateStr]) {
+    draftLessons = JSON.parse(JSON.stringify(cloudData.schedDates[selectedDateStr]));
+  } else {
+    draftLessons = JSON.parse(JSON.stringify(SCHEDULE_DATA[editDow] || []));
+  }
+  renderSchedRows();
+}
+
+document.querySelectorAll("#schedModeBar .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => setSchedEditorMode(btn.dataset.smode));
+});
+
 function openSchedEditor(dow) {
   editDow = dow;
-  document.getElementById("schedModalTitle").textContent = `Расписание: ${DAY_NAMES[dow].full}`;
-  draftLessons = JSON.parse(JSON.stringify(SCHEDULE_DATA[dow] || []));
-  renderSchedRows();
+  document.getElementById("schedModalTitle").textContent = `Замены / Расписание (${DAY_NAMES[dow].full})`;
+  setSchedEditorMode("date");
   schedModal.classList.add("open");
 }
+
 
 function renderSchedRows() {
   const box = document.getElementById("schedRowsContainer");
@@ -2189,18 +2218,37 @@ document.getElementById("addLessonRowBtn")?.addEventListener("click", () => {
   renderSchedRows();
 });
 document.getElementById("closeSchedModal")?.addEventListener("click", () => schedModal.classList.remove("open"));
-document.getElementById("resetSchedDayBtn")?.addEventListener("click", () => {
-  draftLessons = JSON.parse(JSON.stringify(BASE_SCHEDULE[editDow] || []));
-  renderSchedRows();
+document.getElementById("resetSchedDayBtn")?.addEventListener("click", async () => {
+  if (activeSchedMode === "date") {
+    delete cloudData.schedDates[selectedDateStr];
+    await saveCloudPath(`schedDates/${selectedDateStr}`, null);
+    setSchedEditorMode("date");
+    renderCalendar(); renderScheduleWithHW(); if (typeof tick === "function") tick();
+    if (typeof showToast === "function") showToast("Замена на эту дату удалена!");
+  } else {
+    draftLessons = JSON.parse(JSON.stringify(BASE_SCHEDULE[editDow] || []));
+    renderSchedRows();
+  }
 });
+
 document.getElementById("saveSchedBtn")?.addEventListener("click", async () => {
   draftLessons.sort((a, b) => a.num - b.num);
-  SCHEDULE_DATA[editDow] = JSON.parse(JSON.stringify(draftLessons));
+  const cleanCopy = JSON.parse(JSON.stringify(draftLessons));
   schedModal.classList.remove("open");
+
+  if (activeSchedMode === "date") {
+    if (!cloudData.schedDates) cloudData.schedDates = {};
+    cloudData.schedDates[selectedDateStr] = cleanCopy;
+    await saveCloudPath(`schedDates/${selectedDateStr}`, cleanCopy);
+    if (typeof showToast === "function") showToast("Замена на дату сохранена для всех!");
+  } else {
+    SCHEDULE_DATA[editDow] = cleanCopy;
+    await saveCloudPath(`schedule/${editDow}`, cleanCopy);
+    if (typeof showToast === "function") showToast("Постоянное расписание сохранено!");
+  }
   renderCalendar(); renderScheduleWithHW(); if (typeof tick === "function") tick();
-  await saveCloudPath(`schedule/${editDow}`, SCHEDULE_DATA[editDow]);
-  if (typeof showToast === "function") showToast("Расписание дня сохранено для всех!");
 });
+
 // Перенос звонков в админку и выход из режима админа
 document.getElementById("adminBellsBtn")?.addEventListener("click", () => {
   document.getElementById("openBellsModal")?.click();
@@ -2240,6 +2288,17 @@ window.getLessonBell = function(lesson, customIso) {
 // Переопределяем tick(), чтобы живой таймер учитывал сегодняшнюю дату и субботу
 const origTick = window.tick;
 window.tick = function() {
+  const realToday = toISO(new Date());
+  const dow = new Date().getDay();
+  const prevSel = selectedDateStr;
+  const backupDay = SCHEDULE_DATA[dow];
+  selectedDateStr = realToday;
+  if (cloudData.schedDates && cloudData.schedDates[realToday]) SCHEDULE_DATA[dow] = cloudData.schedDates[realToday];
+  if (typeof origTick === "function") origTick();
+  SCHEDULE_DATA[dow] = backupDay;
+  selectedDateStr = prevSel;
+};
+
   const realToday = toISO(new Date());
   const prevSel = selectedDateStr;
   selectedDateStr = realToday;
