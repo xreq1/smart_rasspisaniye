@@ -2097,10 +2097,7 @@ document.getElementById("saveAnnBtn")?.addEventListener("click", async () => {
 
 renderAnnouncements();
 setInterval(renderAnnouncements, 10000); // Проверка истечения времени каждые 10 сек
-  renderCalendar(); renderScheduleWithHW(); if (typeof tick === "function") tick();
-}
-  } catch (e) {}
-}
+
 let knownVersion = 0;
 async function saveCloudPath(path, val) {
   try {
