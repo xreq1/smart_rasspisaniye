@@ -2101,11 +2101,24 @@ setInterval(renderAnnouncements, 10000); // Проверка истечения 
 }
   } catch (e) {}
 }
+let knownVersion = 0;
 async function saveCloudPath(path, val) {
   try {
-    await fetch(`${FB_URL}/school9g/${path}.json`, { method: val === null ? "DELETE" : "PUT", headers: {"Content-Type":"application/json"}, body: val === null ? null : JSON.stringify(val) });
+    localStorage.setItem(CACHE_KEY, JSON.stringify(cloudData));
+    await fetch(`${FB_URL}/school9g/${path}.json`, {
+      method: val === null ? "DELETE" : "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: val === null ? null : JSON.stringify(val)
+    });
+    knownVersion = Date.now();
+    await fetch(`${FB_URL}/school9g/lastUpdated.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(knownVersion)
+    });
   } catch (e) { if (typeof showToast === "function") showToast("Ошибка сети!"); }
 }
+
 
 const adminModal = document.getElementById("adminModal"), adminInput = document.getElementById("adminPassInput"), adminMsg = document.getElementById("adminMsg");
 document.getElementById("openAdminModal")?.addEventListener("click", () => {
@@ -2571,7 +2584,22 @@ document.getElementById("resetBellsBtn")?.addEventListener("click", async () => 
   await saveCloudPath("bells", null);
 });
 renderCalendar(); renderScheduleWithHW();
-loadCloud(); setInterval(loadCloud, 1000);
+applyCloudState();
+loadCloud();
+
+async function checkCloudPulse() {
+  if (document.hidden || isFetchingCloud) return;
+  try {
+    const res = await fetch(`${FB_URL}/school9g/lastUpdated.json`, { cache: "no-store" });
+    const ver = await res.json();
+    if (ver && ver !== knownVersion) {
+      knownVersion = ver;
+      await loadCloud();
+    }
+  } catch (e) {}
+}
+setInterval(checkCloudPulse, 1500);
+
 
 let _rafTick;
 function _liveClockLoop() {
