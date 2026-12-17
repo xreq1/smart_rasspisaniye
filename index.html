@@ -1981,7 +1981,9 @@ async function loadCloud() {
   if (d.bellsSat) cloudData.bellsSat = d.bellsSat;
   if (d.bellsDates) cloudData.bellsDates = d.bellsDates;
   cloudData.announcements = d.announcements || {};
-// Управление и автоскрытие анонсов по таймеру
+
+  renderAnnouncements();
+  // Управление и автоскрытие анонсов по таймеру
 function renderAnnouncements() {
   const banner = document.getElementById("annBanner");
   if (!banner) return;
@@ -2062,8 +2064,6 @@ document.getElementById("saveAnnBtn")?.addEventListener("click", async () => {
 
 renderAnnouncements();
 setInterval(renderAnnouncements, 10000); // Проверка истечения времени каждые 10 сек
-
-  renderAnnouncements();
   renderCalendar(); renderScheduleWithHW(); if (typeof tick === "function") tick();
 }
   } catch (e) {}
