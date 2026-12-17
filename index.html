@@ -1961,7 +1961,23 @@ _raf = requestAnimationFrame(_eternalLoop);
 (() => {
 const FB_URL = "https://smart-rasspisaniye-default-rtdb" + ".europe-west1.firebasedatabase.app";
 const MIN_MONTH = new Date(2026, 11, 1), MAX_MONTH = new Date(2027, 5, 1);
-let cloudData = { days: {}, hw: {}, schedule: null, schedDates: {}, bellsAll: null, bellsSat: null, bellsDates: {}, announcements: {} }, isAdmin = sessionStorage.getItem("gym2_9g_admin") === "1", activeSchedMode = "date";
+const CACHE_KEY = "gym2_9g_cloud_cache_v1";
+let cloudData = { days: {}, hw: {}, schedule: null, schedDates: {}, bellsAll: null, bellsSat: null, bellsDates: {}, announcements: {} };
+try {
+  const saved = JSON.parse(localStorage.getItem(CACHE_KEY));
+  if (saved) Object.assign(cloudData, saved);
+} catch (e) {}
+let isAdmin = sessionStorage.getItem("gym2_9g_admin") === "1", activeSchedMode = "date";
+
+function applyCloudState() {
+  if (cloudData.schedule) { Object.keys(SCHEDULE_DATA).forEach(k => delete SCHEDULE_DATA[k]); Object.assign(SCHEDULE_DATA, cloudData.schedule); }
+  if (cloudData.bellsAll) { bells = cloudData.bellsAll; localStorage.setItem("gym2_9g_bells_v3", JSON.stringify(bells)); }
+  if (typeof renderAnnouncements === "function") renderAnnouncements();
+  if (typeof renderCalendar === "function") renderCalendar();
+  if (typeof renderScheduleWithHW === "function") renderScheduleWithHW();
+  if (typeof tick === "function") tick();
+}
+
 const BASE_SCHEDULE = JSON.parse(JSON.stringify(SCHEDULE_DATA));
 if (isAdmin) document.body.classList.add("is-admin");
 const toISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1970,17 +1986,34 @@ if (viewDate < MIN_MONTH) viewDate = new Date(MIN_MONTH);
 if (viewDate > MAX_MONTH) viewDate = new Date(MAX_MONTH);
 window.renderDaysNav = () => renderCalendar();
 
+let isFetchingCloud = false;
 async function loadCloud() {
+  if (isFetchingCloud || document.hidden) return;
+  isFetchingCloud = true;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
-    const d = await (await fetch(`${FB_URL}/school9g.json`)).json();
+    const res = await fetch(`${FB_URL}/school9g.json`, { signal: ctrl.signal, cache: "no-store" });
+    const d = await res.json();
     if (d) {
-  cloudData.days = d.days || {}; cloudData.hw = d.hw || {};
-  if (d.schedule) { Object.keys(SCHEDULE_DATA).forEach(k => delete SCHEDULE_DATA[k]); Object.assign(SCHEDULE_DATA, d.schedule); }
-  if (d.schedDates) cloudData.schedDates = d.schedDates;
-  if (d.bellsAll) { cloudData.bellsAll = d.bellsAll; bells = d.bellsAll; localStorage.setItem("gym2_9g_bells_v3", JSON.stringify(bells)); }
-  if (d.bellsSat) cloudData.bellsSat = d.bellsSat;
-  if (d.bellsDates) cloudData.bellsDates = d.bellsDates;
-  cloudData.announcements = d.announcements || {};
+      cloudData.days = d.days || {};
+      cloudData.hw = d.hw || {};
+      cloudData.schedule = d.schedule || null;
+      cloudData.schedDates = d.schedDates || {};
+      cloudData.bellsAll = d.bellsAll || null;
+      cloudData.bellsSat = d.bellsSat || null;
+      cloudData.bellsDates = d.bellsDates || {};
+      cloudData.announcements = d.announcements || {};
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(cloudData)); } catch (e) {}
+      applyCloudState();
+    }
+  } catch (e) {
+  } finally {
+    clearTimeout(timer);
+    isFetchingCloud = false;
+  }
+}
+
 
   renderAnnouncements();
   // Управление и автоскрытие анонсов по таймеру
@@ -2538,7 +2571,7 @@ document.getElementById("resetBellsBtn")?.addEventListener("click", async () => 
   await saveCloudPath("bells", null);
 });
 renderCalendar(); renderScheduleWithHW();
-loadCloud(); setInterval(loadCloud, 15000);
+loadCloud(); setInterval(loadCloud, 1000);
 
 let _rafTick;
 function _liveClockLoop() {
