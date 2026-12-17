@@ -1338,8 +1338,28 @@
   </div>
 
   <div class="toast" id="toast">Звонки сохранены!</div>
+  <!-- Модальное окно создания анонса (Админ) -->
+<div class="modal-backdrop" id="annModal">
+  <div class="modal" style="max-width: 420px;">
+    <div class="modal-header">
+      <h2>📢 Новый анонс для класса</h2>
+      <button class="close-btn" id="closeAnnModal">&times;</button>
+    </div>
+    <input type="text" id="annTitleInput" placeholder="Заголовок (например: Завтра ко 2-му уроку)" style="width:100%;background:var(--bg-base);border:1px solid var(--border);color:var(--text-primary);padding:9px 11px;border-radius:10px;font-family:inherit;font-size:0.86rem;margin-bottom:8px;outline:none;">
+    <textarea id="annTextInput" rows="3" placeholder="Подробности объявления..." style="width:100%;background:var(--bg-base);border:1px solid var(--border);color:var(--text-primary);padding:9px 11px;border-radius:10px;font-family:inherit;font-size:0.84rem;resize:vertical;margin-bottom:10px;outline:none;"></textarea>
+    <div style="margin-bottom:12px;">
+      <label style="display:block;font-size:0.76rem;color:var(--text-secondary);margin-bottom:5px;">Показывать до (дата и время автоудаления):</label>
+      <input type="datetime-local" id="annUntilInput" style="width:100%;background:var(--bg-base);border:1px solid var(--border);color:var(--text-primary);padding:8px 10px;border-radius:10px;font-family:'JetBrains Mono',monospace;font-size:0.82rem;outline:none;">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="cancelAnnBtn">Отмена</button>
+      <button class="btn-primary" id="saveAnnBtn">Опубликовать</button>
+    </div>
+  </div>
+</div>
 
   <script>
+
     // Точное расписание звонков пользователя Пн-Пт (включая 8-й урок допов 14:30 - 15:15)
     const DEFAULT_BELLS = [
       { num: 1, start: "08:00", end: "08:40" },
@@ -2610,24 +2630,5 @@ document.addEventListener("visibilitychange", () => {
 _rafTick = requestAnimationFrame(_liveClockLoop);
 })();
 </script>
-<!-- Модальное окно создания анонса (Админ) -->
-<div class="modal-backdrop" id="annModal">
-  <div class="modal" style="max-width: 420px;">
-    <div class="modal-header">
-      <h2>📢 Новый анонс для класса</h2>
-      <button class="close-btn" id="closeAnnModal">&times;</button>
-    </div>
-    <input type="text" id="annTitleInput" placeholder="Заголовок (например: Завтра ко 2-му уроку)" style="width:100%;background:var(--bg-base);border:1px solid var(--border);color:var(--text-primary);padding:9px 11px;border-radius:10px;font-family:inherit;font-size:0.86rem;margin-bottom:8px;outline:none;">
-    <textarea id="annTextInput" rows="3" placeholder="Подробности объявления..." style="width:100%;background:var(--bg-base);border:1px solid var(--border);color:var(--text-primary);padding:9px 11px;border-radius:10px;font-family:inherit;font-size:0.84rem;resize:vertical;margin-bottom:10px;outline:none;"></textarea>
-    <div style="margin-bottom:12px;">
-      <label style="display:block;font-size:0.76rem;color:var(--text-secondary);margin-bottom:5px;">Показывать до (дата и время автоудаления):</label>
-      <input type="datetime-local" id="annUntilInput" style="width:100%;background:var(--bg-base);border:1px solid var(--border);color:var(--text-primary);padding:8px 10px;border-radius:10px;font-family:'JetBrains Mono',monospace;font-size:0.82rem;outline:none;">
-    </div>
-    <div class="modal-actions">
-      <button class="btn-secondary" id="cancelAnnBtn">Отмена</button>
-      <button class="btn-primary" id="saveAnnBtn">Опубликовать</button>
-    </div>
-  </div>
-</div>
 </body>
 </html>
