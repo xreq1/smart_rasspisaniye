@@ -1092,6 +1092,30 @@
     }
         /* Кнопка звонков доступна только в режиме админа */
     #openBellsModal { display: none !important; }
+    /* Блок важных анонсов между шапкой и таймером */
+    .ann-banner {
+      display: none; flex-direction: column; gap: 8px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(6, 182, 212, 0.1));
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      border-radius: var(--radius-lg); padding: 12px 14px;
+      box-shadow: 0 4px 20px rgba(6, 182, 212, 0.12);
+    }
+    .ann-banner.has-items { display: flex; }
+    .ann-item {
+      background: rgba(9, 11, 16, 0.65); border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 10px; padding: 9px 11px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .ann-item-body { min-width: 0; flex: 1; overflow-wrap: anywhere; word-break: break-word; }
+    .ann-item-title { font-weight: 700; font-size: 0.86rem; color: #38bdf8; margin-bottom: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ann-item-text { font-size: 0.82rem; color: var(--text-primary); line-height: 1.4; white-space: pre-wrap; }
+    .ann-item-time { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--text-muted); margin-top: 4px; }
+    .ann-del-btn {
+      display: none; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5; border-radius: 7px; padding: 4px 8px; font-size: 0.74rem; cursor: pointer; flex-shrink: 0;
+    }
+    body.is-admin .ann-del-btn { display: inline-block; }
+
   </style>
 </head>
 <body>
@@ -1121,7 +1145,8 @@
         <button class="icon-btn" id="openAdminModal" title="Админ-панель">&lt;/&gt;</button>
       </div>
     </header>
-
+    <!-- Блок анонсов -->
+    <section class="ann-banner" id="annBanner"></section>
     <!-- Live Status & Progress Bars -->
     <section class="hero-card">
       <div class="hero-top" id="heroTop">
@@ -1203,6 +1228,7 @@
         <button class="seg-btn" data-daystatus="distant">Дистант</button>
         <button class="seg-btn" data-daystatus="cancel">Отмена / Праздник</button>
         <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="icon-btn" id="adminAnnBtn" style="font-size:0.75rem;padding:5px 9px;border-color:rgba(6,182,212,0.45);color:#67e8f9;">📢 Анонсы</button>
           <button class="icon-btn" id="adminBellsBtn" style="font-size:0.75rem;padding:5px 9px;">🔔 Звонки</button>
           <button class="icon-btn" id="adminLogoutBtn" style="font-size:0.75rem;padding:5px 9px;border-color:rgba(239,68,68,0.45);color:#fca5a5;">Выйти</button>
         </div>
@@ -1935,7 +1961,7 @@ _raf = requestAnimationFrame(_eternalLoop);
 (() => {
 const FB_URL = "https://smart-rasspisaniye-default-rtdb" + ".europe-west1.firebasedatabase.app";
 const MIN_MONTH = new Date(2026, 11, 1), MAX_MONTH = new Date(2027, 5, 1);
-let cloudData = { days: {}, hw: {}, schedule: null, schedDates: {}, bellsAll: null, bellsSat: null, bellsDates: {} }, isAdmin = sessionStorage.getItem("gym2_9g_admin") === "1", activeSchedMode = "date";
+let cloudData = { days: {}, hw: {}, schedule: null, schedDates: {}, bellsAll: null, bellsSat: null, bellsDates: {}, announcements: {} }, isAdmin = sessionStorage.getItem("gym2_9g_admin") === "1", activeSchedMode = "date";
 const BASE_SCHEDULE = JSON.parse(JSON.stringify(SCHEDULE_DATA));
 if (isAdmin) document.body.classList.add("is-admin");
 const toISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1954,6 +1980,90 @@ async function loadCloud() {
   if (d.bellsAll) { cloudData.bellsAll = d.bellsAll; bells = d.bellsAll; localStorage.setItem("gym2_9g_bells_v3", JSON.stringify(bells)); }
   if (d.bellsSat) cloudData.bellsSat = d.bellsSat;
   if (d.bellsDates) cloudData.bellsDates = d.bellsDates;
+  cloudData.announcements = d.announcements || {};
+// Управление и автоскрытие анонсов по таймеру
+function renderAnnouncements() {
+  const banner = document.getElementById("annBanner");
+  if (!banner) return;
+  const now = Date.now();
+  const list = Object.entries(cloudData.announcements || {})
+    .map(([id, item]) => ({ id, ...item }))
+    .filter(item => !item.until || item.until > now)
+    .sort((a, b) => (b.created || 0) - (a.created || 0));
+
+  banner.innerHTML = "";
+  if (list.length === 0) {
+    banner.classList.remove("has-items");
+    return;
+  }
+  banner.classList.add("has-items");
+
+  list.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "ann-item";
+    const untilDate = item.until ? new Date(item.until) : null;
+    const untilStr = untilDate
+      ? `Актуально до: ${String(untilDate.getDate()).padStart(2,'0')}.${String(untilDate.getMonth()+1).padStart(2,'0')} ${String(untilDate.getHours()).padStart(2,'0')}:${String(untilDate.getMinutes()).padStart(2,'0')}`
+      : "";
+
+    row.innerHTML = `
+      <div class="ann-item-body">
+        <div class="ann-item-title">📢 ${item.title || "Объявление"}</div>
+        ${item.text ? `<div class="ann-item-text">${item.text}</div>` : ""}
+        ${untilStr ? `<div class="ann-item-time">${untilStr}</div>` : ""}
+      </div>
+      <button class="ann-del-btn" title="Удалить анонс">✕</button>
+    `;
+    row.querySelector(".ann-del-btn").onclick = async () => {
+      delete cloudData.announcements[item.id];
+      renderAnnouncements();
+      await saveCloudPath(`announcements/${item.id}`, null);
+      if (typeof showToast === "function") showToast("Анонс удалён!");
+    };
+    banner.appendChild(row);
+  });
+}
+
+const annModal = document.getElementById("annModal");
+document.getElementById("adminAnnBtn")?.addEventListener("click", () => {
+  document.getElementById("annTitleInput").value = "";
+  document.getElementById("annTextInput").value = "";
+  // По умолчанию ставим срок действия +12 часов от текущего момента
+  const def = new Date(Date.now() + 12 * 3600 * 1000);
+  const localIso = new Date(def.getTime() - def.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  document.getElementById("annUntilInput").value = localIso;
+  annModal.classList.add("open");
+});
+
+const closeAnn = () => annModal?.classList.remove("open");
+document.getElementById("closeAnnModal")?.addEventListener("click", closeAnn);
+document.getElementById("cancelAnnBtn")?.addEventListener("click", closeAnn);
+
+document.getElementById("saveAnnBtn")?.addEventListener("click", async () => {
+  const title = document.getElementById("annTitleInput").value.trim();
+  const text = document.getElementById("annTextInput").value.trim();
+  const untilVal = document.getElementById("annUntilInput").value;
+  if (!title && !text) { if (typeof showToast === "function") showToast("Напишите заголовок или текст!"); return; }
+
+  const id = "ann_" + Date.now();
+  const payload = {
+    title: title || "Важное объявление",
+    text,
+    until: untilVal ? new Date(untilVal).getTime() : null,
+    created: Date.now()
+  };
+  if (!cloudData.announcements) cloudData.announcements = {};
+  cloudData.announcements[id] = payload;
+  closeAnn();
+  renderAnnouncements();
+  await saveCloudPath(`announcements/${id}`, payload);
+  if (typeof showToast === "function") showToast("Анонс опубликован для всех!");
+});
+
+renderAnnouncements();
+setInterval(renderAnnouncements, 10000); // Проверка истечения времени каждые 10 сек
+
+  renderAnnouncements();
   renderCalendar(); renderScheduleWithHW(); if (typeof tick === "function") tick();
 }
   } catch (e) {}
@@ -2437,5 +2547,24 @@ document.addEventListener("visibilitychange", () => {
 _rafTick = requestAnimationFrame(_liveClockLoop);
 })();
 </script>
+<!-- Модальное окно создания анонса (Админ) -->
+<div class="modal-backdrop" id="annModal">
+  <div class="modal" style="max-width: 420px;">
+    <div class="modal-header">
+      <h2>📢 Новый анонс для класса</h2>
+      <button class="close-btn" id="closeAnnModal">&times;</button>
+    </div>
+    <input type="text" id="annTitleInput" placeholder="Заголовок (например: Завтра ко 2-му уроку)" style="width:100%;background:var(--bg-base);border:1px solid var(--border);color:var(--text-primary);padding:9px 11px;border-radius:10px;font-family:inherit;font-size:0.86rem;margin-bottom:8px;outline:none;">
+    <textarea id="annTextInput" rows="3" placeholder="Подробности объявления..." style="width:100%;background:var(--bg-base);border:1px solid var(--border);color:var(--text-primary);padding:9px 11px;border-radius:10px;font-family:inherit;font-size:0.84rem;resize:vertical;margin-bottom:10px;outline:none;"></textarea>
+    <div style="margin-bottom:12px;">
+      <label style="display:block;font-size:0.76rem;color:var(--text-secondary);margin-bottom:5px;">Показывать до (дата и время автоудаления):</label>
+      <input type="datetime-local" id="annUntilInput" style="width:100%;background:var(--bg-base);border:1px solid var(--border);color:var(--text-primary);padding:8px 10px;border-radius:10px;font-family:'JetBrains Mono',monospace;font-size:0.82rem;outline:none;">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="cancelAnnBtn">Отмена</button>
+      <button class="btn-primary" id="saveAnnBtn">Опубликовать</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
