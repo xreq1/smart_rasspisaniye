@@ -1152,7 +1152,30 @@
       color: #fca5a5; border-radius: 7px; padding: 4px 8px; font-size: 0.74rem; cursor: pointer; flex-shrink: 0;
     }
     body.is-admin .ann-del-btn { display: inline-block; }
-
+    /* Гарантированно яркий неоновый скроллбар */
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
+    *::-webkit-scrollbar {
+      width: 9px !important;
+      height: 9px !important;
+    }
+    html::-webkit-scrollbar-track,
+    body::-webkit-scrollbar-track,
+    *::-webkit-scrollbar-track {
+      background: #090b10 !important;
+    }
+    html::-webkit-scrollbar-thumb,
+    body::-webkit-scrollbar-thumb,
+    *::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #6366f1, #06b6d4) !important;
+      border-radius: 99px !important;
+      border: 2px solid #090b10 !important;
+    }
+    html::-webkit-scrollbar-thumb:hover,
+    body::-webkit-scrollbar-thumb:hover,
+    *::-webkit-scrollbar-thumb:hover {
+      background: #22d3ee !important;
+    }
   </style>
 </head>
 <body>
