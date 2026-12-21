@@ -1194,6 +1194,13 @@
     #customStatusModal input[type="checkbox"]:checked::after {
       content: "✓"; color: #fff; font-size: 11px; font-weight: 900;
     }
+    /* Расширение плашки номера для объединённых уроков через тире (например, 1-4) */
+    .lesson-num.is-range {
+      width: auto !important;
+      min-width: 44px !important;
+      padding: 0 9px !important;
+      white-space: nowrap !important;
+    }
 
   </style>
 </head>
@@ -2406,6 +2413,10 @@ function renderScheduleWithHW() {
   const rawDayList = (cloudData.schedDates && cloudData.schedDates[selectedDateStr]) ? cloudData.schedDates[selectedDateStr] : (SCHEDULE_DATA[dow] || []);
   const dayLessons = rawDayList.map(resolveLesson);
   const cards = listEl.querySelectorAll(".lesson-card"), dayHw = cloudData.hw[selectedDateStr] || {};
+  cards.forEach(c => {
+    const numEl = c.querySelector(".lesson-num");
+    if (numEl && numEl.textContent.includes("-")) numEl.classList.add("is-range");
+  });
   const isRealToday = selectedDateStr === toISO(new Date());
   if (!isRealToday) {
     cards.forEach(c => c.classList.remove("passed", "current"));
