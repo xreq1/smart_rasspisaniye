@@ -2153,7 +2153,7 @@ async function loadCloud() {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
-    const res = await fetch(`${FB_URL}/school9g.json`, { signal: ctrl.signal, cache: "no-store" });
+    const res = await fetch(`${FB_URL}/school9g.json?t=${Date.now()}`, { signal: ctrl.signal, cache: "no-store" });
     const d = await res.json();
     if (d) {
       cloudData.days = d.days || {};
@@ -2918,7 +2918,7 @@ loadCloud();
 async function checkCloudPulse() {
   if (document.hidden || isFetchingCloud) return;
   try {
-    const res = await fetch(`${FB_URL}/school9g/lastUpdated.json`, { cache: "no-store" });
+    const res = await fetch(`${FB_URL}/school9g/lastUpdated.json?t=${Date.now()}`, { cache: "no-store" });
     const ver = await res.json();
     if (ver && ver !== knownVersion) {
       knownVersion = ver;
@@ -2926,6 +2926,7 @@ async function checkCloudPulse() {
     }
   } catch (e) {}
 }
+
 setInterval(checkCloudPulse, 1500);
 
 
