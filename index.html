@@ -2190,6 +2190,7 @@ async function loadCloud() {
     cloudData.bellsDates = bellsDates || {};
     cloudData.announcements = announcements || {};
     cloudData.customPresets = d.customPresets ? Object.values(d.customPresets).filter(Boolean) : [];
+    if (typeof renderCustomPresets === "function") renderCustomPresets();
     if (hwIndex) {
       // Ставим пустые маркеры для синих точек в календаре без скачивания самих фото
       Object.keys(hwIndex).forEach(dKey => { if (!cloudData.hw[dKey]) cloudData.hw[dKey] = { _stub: true }; });
@@ -2935,7 +2936,7 @@ document.getElementById("applyCustomStatusBtn")?.addEventListener("click", async
   const payload = { label, color, cancelLessons };
 
   if (savePreset) {
-    if (!Array.isArray(cloudData.customPresets)) cloudData.customPresets = [];
+    cloudData.customPresets = cloudData.customPresets ? Object.values(cloudData.customPresets).filter(Boolean) : [];
     if (cloudData.customPresets.length >= 10) {
       if (typeof showToast === "function") showToast("Максимум 10 сохранённых кнопок!");
     } else {
@@ -2951,6 +2952,7 @@ document.getElementById("applyCustomStatusBtn")?.addEventListener("click", async
   await saveCloudPath(`days/${selectedDateStr}`, payload);
   if (typeof showToast === "function") showToast(`Статус «${label}» применён!`);
 });
+renderCustomPresets();
 
 applyCloudState();
 loadCloud();
