@@ -2189,7 +2189,7 @@ async function loadCloud() {
     cloudData.bellsSat = bellsSat || null;
     cloudData.bellsDates = bellsDates || {};
     cloudData.announcements = announcements || {};
-    cloudData.customPresets = Array.isArray(customPresets) ? customPresets : [];
+    cloudData.customPresets = d.customPresets ? Object.values(d.customPresets).filter(Boolean) : [];
     if (hwIndex) {
       // Ставим пустые маркеры для синих точек в календаре без скачивания самих фото
       Object.keys(hwIndex).forEach(dKey => { if (!cloudData.hw[dKey]) cloudData.hw[dKey] = { _stub: true }; });
@@ -2880,7 +2880,7 @@ function renderCustomPresets() {
   const wrap = document.getElementById("customStatusPresetsWrap");
   if (!wrap) return;
   wrap.innerHTML = "";
-  const presets = Array.isArray(cloudData.customPresets) ? cloudData.customPresets : [];
+  const presets = cloudData.customPresets ? Object.values(cloudData.customPresets).filter(Boolean) : [];
   renderCustomPresets();
 
   presets.forEach((p, idx) => {
