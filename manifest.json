@@ -1,0 +1,25 @@
+{
+  "name": "9Г • Урочный отсчёт | Гимназия № 2",
+  "short_name": "9Г Дневник",
+  "description": "Расписание уроков, звонков, ДЗ и срочные анонсы 9Г класса",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1726",
+  "theme_color": "#0e1726",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
