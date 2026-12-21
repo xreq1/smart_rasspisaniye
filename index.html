@@ -2196,6 +2196,7 @@ async function loadCloud() {
     }
 
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(cloudData)); } catch (e) {}
+    if (typeof renderCustomPresets === "function") renderCustomPresets();
     applyCloudState();
 
     // 2. В фоне докачиваем ДЗ с фото ТОЛЬКО для текущей выбранной даты
@@ -2880,6 +2881,7 @@ function renderCustomPresets() {
   if (!wrap) return;
   wrap.innerHTML = "";
   const presets = Array.isArray(cloudData.customPresets) ? cloudData.customPresets : [];
+  renderCustomPresets();
 
   presets.forEach((p, idx) => {
     const btn = document.createElement("button");
