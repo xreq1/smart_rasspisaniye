@@ -2899,7 +2899,7 @@ function renderCustomPresets() {
         if (typeof showToast === "function") showToast("Кнопка удалена!");
         return;
       }
-      if (!isAdmin) return;
+      if (!document.body.classList.contains("is-admin") && !isAdmin) return;
       const payload = { label: p.label, color: p.color, cancelLessons: !!p.cancelLessons };
       cloudData.days[selectedDateStr] = payload;
       renderCalendar(); renderScheduleWithHW();
@@ -2925,7 +2925,7 @@ document.getElementById("closeCustomStatusModal")?.addEventListener("click", clo
 document.getElementById("cancelCustomStatusBtn")?.addEventListener("click", closeCsModal);
 
 document.getElementById("applyCustomStatusBtn")?.addEventListener("click", async () => {
-  if (!isAdmin) return;
+  if (!document.body.classList.contains("is-admin") && !isAdmin) return;
   const label = csNameInput.value.trim();
   if (!label) { if (typeof showToast === "function") showToast("Введите название статуса!"); return; }
 
