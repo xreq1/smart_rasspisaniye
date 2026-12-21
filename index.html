@@ -1203,6 +1203,10 @@
     }
 
   </style>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0e1726">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="./icon.jpg">
 </head>
 <body>
   <div class="app-container">
@@ -1400,23 +1404,54 @@
           </div>
         </div>
       </aside>
-    <!-- Пасхалка: QR-код в самом низу страницы -->
-    <footer style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
-      <div style="min-width: 0; flex: 1;">
-        <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-primary); margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
-          <span>💬 Отправьте сообщение автору через QR-код</span>
-        </div>
-        <p style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.4;">
-          Нашли баг, есть идея для обновления или хотите предложить замену? Наведите камеру телефона на код справа для быстрой связи.
-        </p>
+<!-- Блок установки PWA-приложения -->
+<div id="pwa-install-card" style="
+  margin: 20px auto;
+  padding: 18px 20px;
+  max-width: 600px;
+  background: linear-gradient(145deg, rgba(14, 23, 38, 0.95), rgba(23, 37, 64, 0.9));
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 0 12px rgba(56, 189, 248, 0.08);
+  color: #f8fafc;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+">
+  <div style="display: flex; align-items: center; gap: 12px;">
+    <img src="./icon.jpg" alt="9Г" style="width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 1px solid rgba(56, 189, 248, 0.4);">
+    <div>
+      <div style="font-weight: 700; font-size: 16px; color: #38bdf8;">
+        📲 Приложение 9Г на телефон
       </div>
+      <div style="font-size: 13px; color: #cbd5e1; line-height: 1.4; margin-top: 2px;">
+        Установите дневник на главный экран Android: быстрый запуск без рамок браузера, доступ к расписанию и мгновенные анонсы.
+      </div>
+    </div>
+  </div>
 
-      <div style="background: #ffffff; padding: 7px; border-radius: 12px; border: 2px solid var(--accent-2); box-shadow: 0 0 16px rgba(6, 182, 212, 0.28); flex-shrink: 0; line-height: 0;" title="Наведи камеру телефона!">
-        <!-- Реальный рабочий QR-код на https://youtu.be -->
-        <img src="https://qrserver.com" alt="QR" width="84" height="84" style="display: block; border-radius: 6px;">
-          <rect width="29" height="29" fill="#ffffff"/>
-          <path fill="#090b10" d="M0 0h7v7H0V0zm1 1v5h5V1H1zm1 1h3v3H2V2zm9-2h1v1h1V0h2v1h1v1h-1v1h1v1h-2v1h-1V4h-1v1h-1V3h1V2h-1V0zm7 0h1v2h-1V0zm3 0h7v7h-7V0zm1 1v5h5V1h-5zm1 1h3v3h-3V2zM8 2h1v2H8V2zm10 1h1v1h-1V3zM9 4h1v2H9V4zm7 0h1v2h-1V4zm3 1h1v1h-1V5zM8 6h1v1H8V6zm2 0h1v1h-1V6zm2 0h1v1h-1V6zm2 0h1v1h-1V6zm2 0h1v1h-1V6zm2 0h1v1h-1V6zm2 0h1v1h-1V6zM0 8h2v1H0V8zm3 0h1v2H3V8zm2 0h2v1H5V8zm4 0h2v1H9V8zm3 0h1v2h-1V8zm2 0h1v1h-1V8zm3 0h1v1h-1V8zm2 0h3v1h-3V8zm4 0h1v2h-1V8zm2 0h1v1h-1V8zm2 0h2v1h-2V8zM1 9h1v2H1V9zm5 0h2v2H6V9zm4 0h1v1h-1V9zm5 0h2v2h-2V9zm5 0h2v1h-2V9zm5 0h2v2h-2V9zM0 10h1v1H0v-1zm4 0h1v2H4v-2zm4 0h1v1H8v-1zm3 0h1v3h-1v-3zm2 0h1v1h-1v-1zm5 0h1v2h-1v-2zm3 0h2v1h-2v-1zm6 0h1v1h-1v-1zM2 11h1v1H2v-1zm7 0h1v2H9v-2zm5 0h1v1h-1v-1zm2 0h1v2h-1v-2zm4 0h1v1h-1v-1zm2 0h2v2h-2v-2zm4 0h1v2h-1v-2zM0 12h2v1H0v-1zm3 0h1v1H3v-1zm2 0h3v1H5v-1zm7 0h2v1h-2v-1zm3 0h1v1h-1v-1zm5 0h1v1h-1v-1zm7 0h2v1h-2v-1zM1 13h1v2H1v-2zm3 0h1v1H4v-1zm4 0h1v2H8v-2zm2 0h1v1h-1v-1zm3 0h1v2h-1v-2zm4 0h2v1h-2v-1zm4 0h1v2h-1v-2zm4 0h1v1h-1v-1zM0 14h1v2H0v-2zm5 0h2v1H5v-1zm6 0h1v1h-1v-1zm4 0h2v2h-2v-2zm4 0h1v1h-1v-1zm3 0h2v1h-2v-1zm4 0h3v1h-3v-1zM2 15h2v2H2v-2zm5 0h1v1H7v-1zm2 0h1v2H9v-2zm3 0h2v1h-2v-1zm5 0h1v2h-1v-2zm3 0h1v1h-1v-1zm4 0h1v2h-1v-2zM1 16h1v1H1v-1zm4 0h1v2H5v-2zm3 0h1v1H8v-1zm3 0h1v2h-1v-2zm2 0h2v1h-2v-1zm5 0h2v1h-2v-1zm3 0h1v2h-1v-2zm5 0h2v1h-2v-1zM0 17h1v1H0v-1zm6 0h1v1H6v-1zm4 0h1v1h-1v-1zm5 0h1v1h-1v-1zm4 0h1v1h-1v-1zm3 0h2v1h-2v-1zm6 0h1v1h-1v-1zM1 18h2v1H1v-1zm4 0h1v2H5v-2zm3 0h2v1H8v-1zm4 0h1v2h-1v-2zm2 0h1v1h-1v-1zm2 0h2v2h-2v-2zm4 0h1v1h-1v-1zm4 0h2v1h-2v-1zm3 0h1v2h-1v-2zM0 19h1v1H0v-1zm3 0h1v2H3v-2zm4 0h1v1H7v-1zm3 0h1v2h-1v-2zm3 0h1v1h-1v-1zm5 0h1v2h-1v-2zm3 0h2v1h-2v-1zm4 0h1v1h-1v-1zM1 20h1v1H1v-1zm5 0h1v1H6v-1zm2 0h1v1H8v-1zm3 0h2v1h-2v-1zm3 0h2v1h-2v-1zm6 0h5v5h-5v-5zm1 1v3h3v-3h-3zm1 1h1v1h-1v-1zm4-2h1v1h-1v-1zm2 0h1v2h-1v-2zM0 22h7v7H0v-7zm1 1v5h5v-5H1zm1 1h3v3H2v-3zm6-2h1v2H8v-2zm2 0h1v1h-1v-1zm3 0h1v2h-1v-2zm3 0h1v1h-1v-1zm2 0h1v2h-1v-2zm8 0h1v1h-1v-1zM9 23h1v2H9v-2zm2 0h1v1h-1v-1zm3 0h2v2h-2v-2zm3 0h1v1h-1v-1zm8 0h2v2h-2v-2zm3 0h1v1h-1v-1zM8 25h1v1H8v-1zm3 0h2v2h-2v-2zm4 0h1v1h-1v-1zm3 0h1v2h-1v-2zm8 0h1v2h-1v-2zM9 26h1v3H9v-3zm4 0h1v1h-1v-1zm3 0h1v3h-1v-3zm4 0h1v1h-1v-1zm2 0h2v2h-2v-2zm5 0h2v1h-2v-1zM8 27h1v2H8v-2zm3 0h1v1h-1v-1zm3 0h1v2h-1v-2zm5 0h1v1h-1v-1zm5 0h1v2h-1v-2zm2 0h1v1h-1v-1zM10 28h1v1h-1v-1zm2 0h1v1h-1v-1zm5 0h1v1h-1v-1zm3 0h2v1h-2v-1zm7 0h2v1h-2v-1z"/>
-        </svg>
+  <button id="pwa-install-btn" type="button" style="
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #0284c7, #6366f1);
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  ">
+    Установить приложение
+  </button>
+
+  <div id="pwa-install-hint" style="display: none; font-size: 12px; color: #94a3b8; text-align: center; line-height: 1.4;">
+    Если окно установки не открылось автоматически: нажмите <b>⋮ (три точки)</b> в правом верхнем углу Chrome → <b>«Установить приложение»</b> (или «Добавить на гл. экран»).
+  </div>
+</div>
+
       </div>
     </footer>
     </div>
@@ -2992,5 +3027,61 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
 });
 })();
 </script>
+<script>
+  // Регистрация Service Worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => console.log('PWA 9Г успешно запущено'))
+        .catch((err) => console.error('Ошибка SW:', err));
+    });
+  }
+
+  // Логика кнопки установки
+  let deferredPrompt;
+  const installBtn = document.getElementById('pwa-install-btn');
+  const installHint = document.getElementById('pwa-install-hint');
+
+  // Если приложение уже запущено с рабочего стола — меняем вид кнопки
+  if (window.matchMedia('(display-mode: standalone)').matches) {
+    if (installBtn) {
+      installBtn.textContent = '✅ Приложение уже установлено';
+      installBtn.style.background = 'rgba(34, 197, 94, 0.2)';
+      installBtn.style.color = '#4ade80';
+      installBtn.style.border = '1px solid rgba(74, 222, 128, 0.4)';
+      installBtn.style.boxShadow = 'none';
+    }
+  }
+
+  // Перехватываем системное окно установки Chrome на Android
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installBtn.textContent = '✅ Устанавливается на главный экран...';
+        }
+        deferredPrompt = null;
+      } else {
+        if (installHint) installHint.style.display = 'block';
+      }
+    });
+  }
+
+  window.addEventListener('appinstalled', () => {
+    if (installBtn) {
+      installBtn.textContent = '✅ Приложение установлено!';
+      installBtn.style.background = 'rgba(34, 197, 94, 0.2)';
+      installBtn.style.color = '#4ade80';
+    }
+    if (installHint) installHint.style.display = 'none';
+  });
+</script>            
 </body>
 </html>
