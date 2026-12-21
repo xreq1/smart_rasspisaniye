@@ -1227,6 +1227,8 @@
         <button class="seg-btn" data-daystatus="holiday">Каникулы</button>
         <button class="seg-btn" data-daystatus="distant">Дистант</button>
         <button class="seg-btn" data-daystatus="cancel">Отмена / Праздник</button>
+        <span id="customStatusPresetsWrap" style="display:contents;"></span>
+        <button class="seg-btn" id="openCustomStatusModalBtn" style="border: 1px dashed rgba(6, 182, 212, 0.55); color: #67e8f9;">+ Свой статус</button>
         <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
           <button class="icon-btn" id="adminAnnBtn" style="font-size:0.75rem;padding:5px 9px;border-color:rgba(6,182,212,0.45);color:#67e8f9;">📢 Анонсы</button>
           <button class="icon-btn" id="adminBellsBtn" style="font-size:0.75rem;padding:5px 9px;">🔔 Звонки</button>
@@ -1357,6 +1359,41 @@
   </div>
 
   <div class="toast" id="toast">Звонки сохранены!</div>
+<!-- Модальное окно конструктора статуса дня с палитрой (Админ) -->
+<div class="modal-backdrop" id="customStatusModal">
+  <div class="modal" style="max-width: 400px;">
+    <div class="modal-header">
+      <h2>🎨 Свой статус дня</h2>
+      <button class="close-btn" id="closeCustomStatusModal">&times;</button>
+    </div>
+    <input type="text" id="csNameInput" maxlength="22" placeholder="Название (например: Пробник, Олимпиада)..." style="width:100%;background:var(--bg-base);border:1px solid var(--border);color:var(--text-primary);padding:9px 11px;border-radius:10px;font-family:inherit;font-size:0.86rem;margin-bottom:10px;outline:none;">
+    
+    <div style="margin-bottom:12px;">
+      <label style="display:block;font-size:0.76rem;color:var(--text-secondary);margin-bottom:6px;">Выберите любой цвет из палитры:</label>
+      <div style="display:flex;align-items:center;gap:10px;background:var(--bg-base);padding:8px 10px;border-radius:10px;border:1px solid var(--border);">
+        <input type="color" id="csColorInput" value="#a855f7" style="width:40px;height:32px;border:none;background:transparent;cursor:pointer;padding:0;">
+        <span id="csColorHex" style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text-secondary);">#A855F7</span>
+        <div id="csPreviewPill" style="margin-left:auto;padding:4px 10px;border-radius:7px;font-size:0.76rem;font-weight:700;background:rgba(168,85,247,0.18);border:1px solid rgba(168,85,247,0.55);color:#f8fafc;">Предпросмотр</div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;font-size:0.82rem;color:var(--text-primary);">
+      <label style="cursor:pointer;display:flex;align-items:center;gap:6px;">
+        <input type="checkbox" id="csCancelLessons" style="accent-color:var(--accent);width:16px;height:16px;">
+        <span>Отменить уроки в этот день (сделать выходным)</span>
+      </label>
+      <label style="cursor:pointer;display:flex;align-items:center;gap:6px;">
+        <input type="checkbox" id="csSavePreset" checked style="accent-color:var(--accent-2);width:16px;height:16px;">
+        <span>Сохранить как кнопку в панель (макс. 10)</span>
+      </label>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" id="cancelCustomStatusBtn">Отмена</button>
+      <button class="btn-primary" id="applyCustomStatusBtn">Применить на дату</button>
+    </div>
+  </div>
+</div>
   <!-- Модальное окно создания анонса (Админ) -->
 <div class="modal-backdrop" id="annModal">
   <div class="modal" style="max-width: 420px;">
@@ -2001,7 +2038,7 @@ _raf = requestAnimationFrame(_eternalLoop);
 const FB_URL = "https://smart-rasspisaniye-default-rtdb" + ".europe-west1.firebasedatabase.app";
 const MIN_MONTH = new Date(2026, 11, 1), MAX_MONTH = new Date(2027, 5, 1);
 const CACHE_KEY = "gym2_9g_cloud_cache_v1";
-let cloudData = { days: {}, hw: {}, schedule: null, schedDates: {}, bellsAll: null, bellsSat: null, bellsDates: {}, announcements: {} };
+let cloudData = { days: {}, hw: {}, schedule: null, schedDates: {}, bellsAll: null, bellsSat: null, bellsDates: {}, announcements: {}, customPresets: [] };
 try {
   const saved = JSON.parse(localStorage.getItem(CACHE_KEY));
   if (saved) Object.assign(cloudData, saved);
@@ -2043,8 +2080,10 @@ async function loadCloud() {
       cloudData.bellsSat = d.bellsSat || null;
       cloudData.bellsDates = d.bellsDates || {};
       cloudData.announcements = d.announcements || {};
+      cloudData.customPresets = Array.isArray(d.customPresets) ? d.customPresets : [];
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(cloudData)); } catch (e) {}
       applyCloudState();
+  if (typeof renderCustomPresets === "function") renderCustomPresets();
     }
   } catch (e) {
   } finally {
@@ -2201,8 +2240,20 @@ function renderCalendar() {
     if (dow === 0) cell.classList.add("sunday");
     if (iso === todayStr) cell.classList.add("today");
     if (iso === selectedDateStr) cell.classList.add("selected");
-    if (st && STATUS_META[st]) cell.classList.add(STATUS_META[st].cls);
-    cell.innerHTML = `<span class="cal-num">${day}</span>${hasHw ? '<span class="cal-hw-dot"></span>' : ''}${st && STATUS_META[st] ? `<span class="cal-tag">${STATUS_META[st].label}</span>` : ''}`;
+    let tagLabel = "";
+    if (st) {
+      if (STATUS_META[st]) {
+        cell.classList.add(STATUS_META[st].cls);
+        tagLabel = STATUS_META[st].label;
+      } else if (typeof st === "object" && st.label) {
+        tagLabel = st.label;
+        const hex = st.color || "#a855f7";
+        cell.style.background = hex + "26";
+        cell.style.borderColor = hex + "80";
+        cell.style.color = "#f8fafc";
+      }
+    }
+    cell.innerHTML = `<span class="cal-num">${day}</span>${hasHw ? '<span class="cal-hw-dot"></span>' : ''}${tagLabel ? `<span class="cal-tag">${tagLabel}</span>` : ''}`;
     cell.addEventListener("click", () => { selectedDateStr = iso; selectedDay = dow === 0 ? 0 : dow; renderCalendar(); renderScheduleWithHW(); });
     grid.appendChild(cell);
   }
@@ -2227,8 +2278,13 @@ function renderScheduleWithHW() {
   const listEl = document.getElementById("lessonsList"), titleEl = document.getElementById("selectedDayTitle");
   const [y, m, d] = selectedDateStr.split("-").map(Number), dow = new Date(y, m - 1, d).getDay();
   const datePretty = `${String(d).padStart(2,'0')}.${String(m).padStart(2,'0')}.${y}`, st = cloudData.days[selectedDateStr];
-  if (dow === 0 || st === "holiday" || st === "cancel") {
-    if (titleEl) titleEl.textContent = `${datePretty} • ${st === "holiday" ? "Каникулы" : st === "cancel" ? "Уроки отменены" : "Воскресенье"}`;
+  const isCustomObj = st && typeof st === "object";
+  const isDayOff = dow === 0 || st === "holiday" || st === "cancel" || (isCustomObj && st.cancelLessons);
+
+  if (isDayOff) {
+    const offName = st === "holiday" ? "Каникулы" : st === "cancel" ? "Уроки отменены" : (isCustomObj ? st.label : "Воскресенье");
+    const extraTag = st ? (st === "distant" ? " • ДИСТАНТ" : (isCustomObj ? ` • ${st.label}` : "")) : "";
+    if (titleEl) titleEl.textContent = `${DAY_NAMES[dow].full} (${datePretty})${extraTag}`;
     const endEl = document.getElementById("panelEndTime"); if (endEl) endEl.textContent = "Выходной";
     if (listEl) listEl.innerHTML = `<div class="lesson-card" style="justify-content:center;color:var(--text-secondary);padding:20px;">В этот день уроков нет — отдыхаем!</div>`;
     return;
@@ -2620,6 +2676,101 @@ document.getElementById("resetBellsBtn")?.addEventListener("click", async () => 
   await saveCloudPath("bells", null);
 });
 renderCalendar(); renderScheduleWithHW();
+// Конструктор кастомных статусов с палитрой (до 10 кнопок)
+const csModal = document.getElementById("customStatusModal");
+const csColorInput = document.getElementById("csColorInput");
+const csNameInput = document.getElementById("csNameInput");
+
+function updateCsPreview() {
+  const hex = csColorInput?.value || "#a855f7";
+  const name = csNameInput?.value.trim() || "Предпросмотр";
+  const hexLbl = document.getElementById("csColorHex");
+  const pill = document.getElementById("csPreviewPill");
+  if (hexLbl) hexLbl.textContent = hex.toUpperCase();
+  if (pill) {
+    pill.textContent = name;
+    pill.style.background = hex + "28";
+    pill.style.borderColor = hex + "88";
+  }
+}
+csColorInput?.addEventListener("input", updateCsPreview);
+csNameInput?.addEventListener("input", updateCsPreview);
+
+function renderCustomPresets() {
+  const wrap = document.getElementById("customStatusPresetsWrap");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  const presets = Array.isArray(cloudData.customPresets) ? cloudData.customPresets : [];
+
+  presets.forEach((p, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "seg-btn";
+    btn.style.cssText = `background:${p.color}22;border:1px solid ${p.color}70;color:#f8fafc;display:inline-flex;align-items:center;gap:5px;`;
+    btn.innerHTML = `<span>${p.label}</span><span data-delpreset="${idx}" title="Удалить кнопку" style="opacity:0.65;font-size:0.7rem;padding-left:2px;">✕</span>`;
+
+    btn.addEventListener("click", async (e) => {
+      if (e.target.dataset.delpreset !== undefined) {
+        e.stopPropagation();
+        cloudData.customPresets.splice(idx, 1);
+        renderCustomPresets();
+        await saveCloudPath("customPresets", cloudData.customPresets);
+        if (typeof showToast === "function") showToast("Кнопка удалена!");
+        return;
+      }
+      if (!isAdmin) return;
+      const payload = { label: p.label, color: p.color, cancelLessons: !!p.cancelLessons };
+      cloudData.days[selectedDateStr] = payload;
+      renderCalendar(); renderScheduleWithHW();
+      await saveCloudPath(`days/${selectedDateStr}`, payload);
+      if (typeof showToast === "function") showToast(`Установлено: ${p.label}`);
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+document.getElementById("openCustomStatusModalBtn")?.addEventListener("click", () => {
+  if (csNameInput) csNameInput.value = "";
+  if (csColorInput) csColorInput.value = "#a855f7";
+  document.getElementById("csCancelLessons").checked = false;
+  document.getElementById("csSavePreset").checked = true;
+  updateCsPreview();
+  csModal.classList.add("open");
+  setTimeout(() => csNameInput?.focus(), 100);
+});
+
+const closeCsModal = () => csModal?.classList.remove("open");
+document.getElementById("closeCustomStatusModal")?.addEventListener("click", closeCsModal);
+document.getElementById("cancelCustomStatusBtn")?.addEventListener("click", closeCsModal);
+
+document.getElementById("applyCustomStatusBtn")?.addEventListener("click", async () => {
+  if (!isAdmin) return;
+  const label = csNameInput.value.trim();
+  if (!label) { if (typeof showToast === "function") showToast("Введите название статуса!"); return; }
+
+  const color = csColorInput.value || "#a855f7";
+  const cancelLessons = document.getElementById("csCancelLessons").checked;
+  const savePreset = document.getElementById("csSavePreset").checked;
+  const payload = { label, color, cancelLessons };
+
+  if (savePreset) {
+    if (!Array.isArray(cloudData.customPresets)) cloudData.customPresets = [];
+    if (cloudData.customPresets.length >= 10) {
+      if (typeof showToast === "function") showToast("Максимум 10 сохранённых кнопок!");
+    } else {
+      cloudData.customPresets.push(payload);
+      renderCustomPresets();
+      await saveCloudPath("customPresets", cloudData.customPresets);
+    }
+  }
+
+  cloudData.days[selectedDateStr] = payload;
+  closeCsModal();
+  renderCalendar(); renderScheduleWithHW();
+  await saveCloudPath(`days/${selectedDateStr}`, payload);
+  if (typeof showToast === "function") showToast(`Статус «${label}» применён!`);
+});
+
 applyCloudState();
 loadCloud();
 
