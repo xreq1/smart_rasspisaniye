@@ -980,10 +980,47 @@
     .edit-hw-btn { display: none; background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.4); color: #c7d2fe; border-radius: 7px; padding: 3px 7px; font-size: 0.74rem; cursor: pointer; margin-top: 4px; }
     body.is-admin .edit-hw-btn { display: inline-flex; align-items: center; gap: 4px; }
         /* Кастомный тёмный скроллбар для всего сайта и модальных окон */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    /* Яркий неоновый скроллбар */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: var(--bg-base); border-radius: 99px; }
-    ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.35); border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--accent), var(--accent-2));
+      border-radius: 99px;
+      border: 2px solid var(--bg-base);
+    }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-2); }
+    * { scrollbar-width: thin; scrollbar-color: var(--accent-2) var(--bg-base); }
+
+    /* Единый стиль чекбоксов, полей и палитры в окне создания статуса */
+    #customStatusModal input[type="checkbox"] {
+      appearance: none; -webkit-appearance: none;
+      width: 17px; height: 17px; flex-shrink: 0;
+      background: var(--bg-base); border: 1px solid rgba(99, 102, 241, 0.5);
+      border-radius: 5px; cursor: pointer;
+      display: inline-grid; place-content: center;
+      transition: all 0.15s ease;
+    }
+    #customStatusModal input[type="checkbox"]:hover { border-color: var(--accent-2); }
+    #customStatusModal input[type="checkbox"]:checked {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent; box-shadow: 0 0 8px var(--accent-glow);
+    }
+    #customStatusModal input[type="checkbox"]:checked::after {
+      content: "✓"; color: #fff; font-size: 11px; font-weight: 900; line-height: 1;
+    }
+    #customStatusModal input[type="text"]:focus {
+      border-color: var(--accent-2) !important;
+      box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.2);
+    }
+    #csColorInput {
+      -webkit-appearance: none; appearance: none;
+      width: 36px; height: 32px; border: none; background: transparent; cursor: pointer; padding: 0;
+    }
+    #csColorInput::-webkit-color-swatch-wrapper { padding: 0; }
+    #csColorInput::-webkit-color-swatch {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+    }
     * { scrollbar-width: thin; scrollbar-color: rgba(99, 102, 241, 0.35) var(--bg-base); }
 
     /* Кастомные неоновые чекбоксы (галочки) и фокус полей в редакторе */
