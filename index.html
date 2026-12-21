@@ -2148,28 +2148,52 @@ if (viewDate > MAX_MONTH) viewDate = new Date(MAX_MONTH);
 window.renderDaysNav = () => renderCalendar();
 
 let isFetchingCloud = false;
+let isFetchingCloud = false;
+async function loadDayHw(iso) {
+  try {
+    const res = await fetch(`${FB_URL}/school9g/hw/${iso}.json?t=${Date.now()}`, { cache: "no-store" });
+    const dayData = await res.json();
+    if (!cloudData.hw) cloudData.hw = {};
+    if (dayData) cloudData.hw[iso] = dayData;
+    else delete cloudData.hw[iso];
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(cloudData)); } catch (e) {}
+    renderCalendar();
+    renderScheduleWithHW();
+  } catch (e) {}
+}
+
 async function loadCloud() {
   if (isFetchingCloud || document.hidden) return;
   isFetchingCloud = true;
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 25000);
+  const timer = setTimeout(() => ctrl.abort(), 15000);
   try {
-    const res = await fetch(`${FB_URL}/school9g.json?t=${Date.now()}`, { signal: ctrl.signal, cache: "no-store" });
-    const d = await res.json();
-    if (d) {
-      cloudData.days = d.days || {};
-      cloudData.hw = d.hw || {};
-      cloudData.schedule = d.schedule || null;
-      cloudData.schedDates = d.schedDates || {};
-      cloudData.bellsAll = d.bellsAll || null;
-      cloudData.bellsSat = d.bellsSat || null;
-      cloudData.bellsDates = d.bellsDates || {};
-      cloudData.announcements = d.announcements || {};
-      cloudData.customPresets = Array.isArray(d.customPresets) ? d.customPresets : [];
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify(cloudData)); } catch (e) {}
-      applyCloudState();
-  if (typeof renderCustomPresets === "function") renderCustomPresets();
+    const t = Date.now();
+    // 1. Мгновенно качаем только лёгкие данные (без тяжёлых фоток ДЗ)
+    const keys = ["days", "schedule", "schedDates", "bellsAll", "bellsSat", "bellsDates", "announcements", "customPresets", "hwIndex"];
+    const results = await Promise.all(
+      keys.map(k => fetch(`${FB_URL}/school9g/${k}.json?t=${t}`, { signal: ctrl.signal, cache: "no-store" }).then(r => r.json()).catch(() => null))
+    );
+    const [days, schedule, schedDates, bellsAll, bellsSat, bellsDates, announcements, customPresets, hwIndex] = results;
+
+    cloudData.days = days || {};
+    cloudData.schedule = schedule || null;
+    cloudData.schedDates = schedDates || {};
+    cloudData.bellsAll = bellsAll || null;
+    cloudData.bellsSat = bellsSat || null;
+    cloudData.bellsDates = bellsDates || {};
+    cloudData.announcements = announcements || {};
+    cloudData.customPresets = Array.isArray(customPresets) ? customPresets : [];
+    if (hwIndex) {
+      // Ставим пустые маркеры для синих точек в календаре без скачивания самих фото
+      Object.keys(hwIndex).forEach(dKey => { if (!cloudData.hw[dKey]) cloudData.hw[dKey] = { _stub: true }; });
     }
+
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(cloudData)); } catch (e) {}
+    applyCloudState();
+
+    // 2. В фоне докачиваем ДЗ с фото ТОЛЬКО для текущей выбранной даты
+    await loadDayHw(selectedDateStr);
   } catch (e) {
   } finally {
     clearTimeout(timer);
@@ -2339,7 +2363,7 @@ function renderCalendar() {
       }
     }
     cell.innerHTML = `<span class="cal-num">${day}</span>${hasHw ? '<span class="cal-hw-dot"></span>' : ''}${tagLabel ? `<span class="cal-tag">${tagLabel}</span>` : ''}`;
-    cell.addEventListener("click", () => { selectedDateStr = iso; selectedDay = dow === 0 ? 0 : dow; renderCalendar(); renderScheduleWithHW(); });
+    cell.addEventListener("click", () => { selectedDateStr = iso; selectedDay = dow === 0 ? 0 : dow; renderCalendar(); renderScheduleWithHW(); loadDayHw(iso); });
     grid.appendChild(cell);
   }
 }
@@ -2460,6 +2484,9 @@ document.getElementById("clearHwBtn")?.addEventListener("click", async () => {
   if (cloudData.hw[selectedDateStr]) delete cloudData.hw[selectedDateStr][editingLessonNum];
   hwModal.classList.remove("open"); renderCalendar(); renderScheduleWithHW();
   await saveCloudPath(`hw/${selectedDateStr}/${editingLessonNum}`, null);
+  await saveCloudPath(`hwIndex/${selectedDateStr}`, true);
+  const stillHasHw = Object.keys(cloudData.hw[selectedDateStr] || {}).some(k => k !== "_stub");
+  await saveCloudPath(`hwIndex/${selectedDateStr}`, stillHasHw ? true : null);
   if (typeof showToast === "function") showToast("ДЗ удалено!");
 });
 document.getElementById("saveHwBtn")?.addEventListener("click", async () => {
