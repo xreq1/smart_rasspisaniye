@@ -2148,7 +2148,6 @@ if (viewDate > MAX_MONTH) viewDate = new Date(MAX_MONTH);
 window.renderDaysNav = () => renderCalendar();
 
 let isFetchingCloud = false;
-let isFetchingCloud = false;
 async function loadDayHw(iso) {
   try {
     const res = await fetch(`${FB_URL}/school9g/hw/${iso}.json?t=${Date.now()}`, { cache: "no-store" });
