@@ -2881,7 +2881,7 @@ function renderCustomPresets() {
   if (!wrap) return;
   wrap.innerHTML = "";
   const presets = cloudData.customPresets ? Object.values(cloudData.customPresets).filter(Boolean) : [];
-  renderCustomPresets();
+ 
 
   presets.forEach((p, idx) => {
     const btn = document.createElement("button");
