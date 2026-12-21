@@ -2528,7 +2528,7 @@ function renderSchedRows() {
     row.style.cssText = "background:var(--bg-card);border:1px solid var(--border);padding:10px;border-radius:10px;display:flex;flex-direction:column;gap:6px;";
     row.innerHTML = `
       <div style="display:flex;gap:6px;align-items:center;">
-        <input type="number" value="${l.num}" data-f="num" style="${inpStyle}width:52px;text-align:center;" title="№ урока">
+        <input type="text" value="${l.num}" data-f="num" placeholder="1-4" style="${inpStyle}width:58px;text-align:center;font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--accent-2);" title="№ урока или диапазон (например 1-4)">
         <input type="text" value="${l.name || ''}" data-f="name" placeholder="Предмет" style="${inpStyle}">
         <input type="text" value="${l.short || ''}" data-f="short" placeholder="Кратко" style="${inpStyle}width:85px;">
         <input type="text" value="${l.room || ''}" data-f="room" placeholder="Каб." style="${inpStyle}width:72px;">
@@ -2570,7 +2570,13 @@ function renderSchedRows() {
             renderSchedRows();
           }
         } else {
-          l[inp.dataset.f] = inp.dataset.f === "num" ? Number(inp.value) : inp.value;
+          if (inp.dataset.f === "num") {
+  const v = inp.value.trim();
+  l.num = /^\d+$/.test(v) ? Number(v) : v;
+} else {
+  l[inp.dataset.f] = inp.value;
+}
+
         }
       });
     });
@@ -2599,7 +2605,7 @@ document.getElementById("resetSchedDayBtn")?.addEventListener("click", async () 
 });
 
 document.getElementById("saveSchedBtn")?.addEventListener("click", async () => {
-  draftLessons.sort((a, b) => a.num - b.num);
+  draftLessons.sort((a, b) => parseInt(a.num) - parseInt(b.num));
   const cleanCopy = JSON.parse(JSON.stringify(draftLessons));
   schedModal.classList.remove("open");
 
@@ -2638,19 +2644,24 @@ window.getLessonBell = function(lesson, customIso) {
   const [y, m, d] = iso.split("-").map(Number);
   const dow = new Date(y, m - 1, d).getDay();
 
-  // Приоритет 1: звонки на конкретную дату
-  if (cloudData.bellsDates && cloudData.bellsDates[iso]) {
-    const found = cloudData.bellsDates[iso].find(b => b.num === lesson.num);
-    if (found) return { start: found.start, end: found.end };
+  // Определяем начальный и конечный номер урока (например, для "1-4" -> startNum=1, endNum=4)
+  const parts = String(lesson.num).split("-").map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n));
+  const startNum = parts[0] || 1;
+  const endNum = parts.length > 1 ? parts[parts.length - 1] : startNum;
+
+  let activeList = bells;
+  if (cloudData.bellsDates && cloudData.bellsDates[iso]) activeList = cloudData.bellsDates[iso];
+  else if (dow === 6 && cloudData.bellsSat) activeList = cloudData.bellsSat;
+
+  const firstBell = activeList.find(b => b.num === startNum);
+  const lastBell = activeList.find(b => b.num === endNum);
+
+  if (firstBell && lastBell) {
+    return { start: firstBell.start, end: lastBell.end };
   }
-  // Приоритет 2: звонки на субботу
-  if (dow === 6 && cloudData.bellsSat) {
-    const found = cloudData.bellsSat.find(b => b.num === lesson.num);
-    if (found) return { start: found.start, end: found.end };
-  }
-  // Приоритет 3: общие звонки на все дни
-  return origGetLessonBell(lesson);
+  return origGetLessonBell({ ...lesson, num: startNum });
 };
+
 
 // Переопределяем tick(), чтобы живой таймер учитывал сегодняшнюю дату и субботу
 const origTick = window.tick;
