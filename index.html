@@ -1176,6 +1176,25 @@
     *::-webkit-scrollbar-thumb:hover {
       background: #22d3ee !important;
     }
+    #csHueSlider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #ffffff; border: 2px solid #090b10;
+      box-shadow: 0 0 8px rgba(0,0,0,0.8); cursor: pointer;
+    }
+    #customStatusModal input[type="checkbox"] {
+      appearance: none; -webkit-appearance: none;
+      width: 17px; height: 17px; flex-shrink: 0;
+      background: var(--bg-base); border: 1px solid rgba(99, 102, 241, 0.5);
+      border-radius: 5px; cursor: pointer; display: inline-grid; place-content: center;
+    }
+    #customStatusModal input[type="checkbox"]:checked {
+      background: linear-gradient(135deg, #6366f1, #06b6d4); border-color: transparent;
+    }
+    #customStatusModal input[type="checkbox"]:checked::after {
+      content: "✓"; color: #fff; font-size: 11px; font-weight: 900;
+    }
+
   </style>
 </head>
 <body>
@@ -1430,10 +1449,15 @@
     
     <div style="margin-bottom:12px;">
       <label style="display:block;font-size:0.76rem;color:var(--text-secondary);margin-bottom:6px;">Выберите любой цвет из палитры:</label>
-      <div style="display:flex;align-items:center;gap:10px;background:var(--bg-base);padding:8px 10px;border-radius:10px;border:1px solid var(--border);">
-        <input type="color" id="csColorInput" value="#a855f7" style="width:40px;height:32px;border:none;background:transparent;cursor:pointer;padding:0;">
-        <span id="csColorHex" style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text-secondary);">#A855F7</span>
-        <div id="csPreviewPill" style="margin-left:auto;padding:4px 10px;border-radius:7px;font-size:0.76rem;font-weight:700;background:rgba(168,85,247,0.18);border:1px solid rgba(168,85,247,0.55);color:#f8fafc;">Предпросмотр</div>
+      <div style="background:var(--bg-base);padding:10px;border-radius:12px;border:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
+        <canvas id="csSatValCanvas" width="340" height="115" style="width:100%;height:115px;border-radius:8px;cursor:crosshair;display:block;border:1px solid rgba(255,255,255,0.1);"></canvas>
+        <input type="range" id="csHueSlider" min="0" max="360" value="271" style="width:100%;height:10px;border-radius:99px;appearance:none;-webkit-appearance:none;background:linear-gradient(to right,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000);cursor:pointer;outline:none;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="hidden" id="csColorInput" value="#a855f7">
+          <div id="csColorSwatch" style="width:24px;height:24px;border-radius:6px;background:#a855f7;border:1px solid rgba(255,255,255,0.3);"></div>
+          <span id="csColorHex" style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text-secondary);">#A855F7</span>
+          <div id="csPreviewPill" style="margin-left:auto;padding:4px 10px;border-radius:7px;font-size:0.76rem;font-weight:700;background:rgba(168,85,247,0.18);border:1px solid rgba(168,85,247,0.55);color:#f8fafc;">Предпросмотр</div>
+        </div>
       </div>
     </div>
 
@@ -2741,18 +2765,64 @@ const csModal = document.getElementById("customStatusModal");
 const csColorInput = document.getElementById("csColorInput");
 const csNameInput = document.getElementById("csNameInput");
 
+let csHue = 271, csSat = 0.66, csVal = 0.97;
+const csCanvas = document.getElementById("csSatValCanvas");
+const csHueSlider = document.getElementById("csHueSlider");
+
+function hsvToHex(h, s, v) {
+  const f = (n, k = (n + h / 60) % 6) => v - v * s * Math.max(Math.min(k, 4 - k, 1), 0);
+  const toHex = x => Math.round(x * 255).toString(16).padStart(2, "0");
+  return `#${toHex(f(5))}${toHex(f(3))}${toHex(f(1))}`;
+}
+
+function drawCsPalette() {
+  if (!csCanvas) return;
+  const ctx = csCanvas.getContext("2d"), w = csCanvas.width, h = csCanvas.height;
+  ctx.fillStyle = `hsl(${csHue}, 100%, 50%)`;
+  ctx.fillRect(0, 0, w, h);
+  const wg = ctx.createLinearGradient(0, 0, w, 0);
+  wg.addColorStop(0, "#fff"); wg.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = wg; ctx.fillRect(0, 0, w, h);
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, "rgba(0,0,0,0)"); bg.addColorStop(1, "#000");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  const cx = csSat * w, cy = (1 - csVal) * h;
+  ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+}
+
 function updateCsPreview() {
-  const hex = csColorInput?.value || "#a855f7";
-  const name = csNameInput?.value.trim() || "Предпросмотр";
+  const hex = hsvToHex(csHue, csSat, csVal);
+  if (csColorInput) csColorInput.value = hex;
+  const swatch = document.getElementById("csColorSwatch");
   const hexLbl = document.getElementById("csColorHex");
   const pill = document.getElementById("csPreviewPill");
+  if (swatch) swatch.style.background = hex;
   if (hexLbl) hexLbl.textContent = hex.toUpperCase();
   if (pill) {
-    pill.textContent = name;
+    pill.textContent = csNameInput?.value.trim() || "Предпросмотр";
     pill.style.background = hex + "28";
     pill.style.borderColor = hex + "88";
   }
+  drawCsPalette();
 }
+
+function pickFromCanvas(e) {
+  const rect = csCanvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  csSat = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+  csVal = Math.max(0, Math.min(1, 1 - (clientY - rect.top) / rect.height));
+  updateCsPreview();
+}
+
+let isPickingColor = false;
+csCanvas?.addEventListener("pointerdown", e => { isPickingColor = true; pickFromCanvas(e); });
+window.addEventListener("pointermove", e => { if (isPickingColor) pickFromCanvas(e); });
+window.addEventListener("pointerup", () => { isPickingColor = false; });
+csHueSlider?.addEventListener("input", () => { csHue = Number(csHueSlider.value); updateCsPreview(); });
+csNameInput?.addEventListener("input", updateCsPreview);
+
 csColorInput?.addEventListener("input", updateCsPreview);
 csNameInput?.addEventListener("input", updateCsPreview);
 
@@ -2791,7 +2861,7 @@ function renderCustomPresets() {
 
 document.getElementById("openCustomStatusModalBtn")?.addEventListener("click", () => {
   if (csNameInput) csNameInput.value = "";
-  if (csColorInput) csColorInput.value = "#a855f7";
+  if (csColorInput) csHue = 271; csSat = 0.66; csVal = 0.97; if (csHueSlider) csHueSlider.value = 271;
   document.getElementById("csCancelLessons").checked = false;
   document.getElementById("csSavePreset").checked = true;
   updateCsPreview();
