@@ -2777,13 +2777,13 @@ window.tick = function() {
       el.textContent = `Уроков сегодня: ${totalReal}`;
       return;
     }
-    if (!/\d+\s*-\s*\d+/.test(txt)) return;
-
-    const fixed = txt
-      .replace(/ИДЁТ\s+(\d+)\s*-\s*(\d+)-?Й\s+УРОК\s+ИЗ\s+\d+/gi, `ИДЁТ $1–$2 УРОК ИЗ ${totalReal}`)
+      const fixed = txt
+      .replace(/(ИДЁТ\s+)(\d+)\s*-\s*(\d+)-?Й(\s+УРОК\s+ИЗ\s+)\d+/gi, `$1$2–$3$4${totalReal}`)
+      .replace(/(ИДЁТ\s+\d+-?Й\s+УРОК\s+ИЗ\s+)\d+/gi, `$1${totalReal}`)
       .replace(/ПЕРЕМЕНА\s+ПОСЛЕ\s+(\d+)\s*-\s*(\d+)-?ГО\s+УРОКА/gi, "ПЕРЕМЕНА ПОСЛЕ $1–$2 УРОКОВ")
       .replace(/Прогресс\s+(\d+)\s*-\s*(\d+)-?го\s+урока/gi, "Прогресс $1–$2 уроков")
       .replace(/Далее\s*\((\d+)\s*-\s*(\d+)-?й\)/gi, "Далее ($1–$2 ур.)");
+    
 
     if (fixed !== txt) el.textContent = fixed;
   });
