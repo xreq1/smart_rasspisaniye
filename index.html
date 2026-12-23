@@ -1201,6 +1201,35 @@
       padding: 0 9px !important;
       white-space: nowrap !important;
     }
+    #bootLoader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: #090b10;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; gap: 12px;
+      transition: opacity 0.25s ease;
+    }
+    #bootLoader.hidden { opacity: 0; pointer-events: none; }
+    .boot-title { font-weight: 800; font-size: 1.05rem; color: #f8fafc; letter-spacing: 0.02em; }
+    .boot-track {
+      width: min(320px, 86vw); height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      border-radius: 99px; overflow: hidden;
+    }
+    .boot-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #6366f1, #06b6d4);
+      transition: width 0.2s ease;
+    }
+    .boot-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem; color: #94a3b8; text-align: center;
+    }
+    .toast-err {
+      background: #7f1d1d !important;
+      border: 1px solid #ef4444 !important;
+      color: #fecaca !important;
+    }
 
   </style>
   <link rel="manifest" href="./manifest.json">
@@ -1209,6 +1238,12 @@
 <link rel="apple-touch-icon" href="./icon.jpg">
 </head>
 <body>
+  <div id="bootLoader">
+  <div class="boot-title">Загрузка расписания 9Г</div>
+  <div class="boot-track"><div class="boot-fill" id="bootFill"></div></div>
+  <div class="boot-meta" id="bootMeta">0% • Подключение к Firebase...</div>
+  </div>
+  
   <div class="app-container">
     <!-- Header -->
     <header class="header">
@@ -1871,7 +1906,7 @@
         heroTitle.innerHTML = "Уроков нет — отдыхаем!";
         heroSubtitle.textContent = "Ближайший учебный день — Понедельник (утренний отсчёт с 07:00, 1-й урок в 08:00: Разговоры о важном, каб. 213)";
         countdownLabel.textContent = "Статус";
-        countdownTimer.textContent = "CHILL";
+        countdownTimer.textContent = "00:00";
         return;
       }
 
@@ -2199,46 +2234,112 @@ async function loadDayHw(iso) {
   } catch (e) {}
 }
 
-async function loadCloud() {
-  if (isFetchingCloud || document.hidden) return;
+function showErrToast(msg) {
+  if (typeof showToast === "function") showToast(msg);
+  document.querySelectorAll(".toast, #toast").forEach(el => {
+    if (el.textContent.includes(msg)) el.classList.add("toast-err");
+  });
+}
+
+function setBootProgress(done, total, label) {
+  const pct = Math.round((done / total) * 100);
+  const fill = document.getElementById("bootFill");
+  const meta = document.getElementById("bootMeta");
+  if (fill) fill.style.width = pct + "%";
+  if (meta) meta.textContent = `${pct}% • ${label}`;
+}
+
+async function fetchJsonStrict(url, signal) {
+  const res = await fetch(url, { signal, cache: "no-store" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+async function loadCloud(opts = {}) {
+  const { withBoot = false, timeoutMs = 0, resetCache = false } = opts;
+  if (isFetchingCloud) return { ok: false, reason: "busy" };
+  if (!withBoot && document.hidden) return { ok: false, reason: "hidden" };
+
   isFetchingCloud = true;
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 15000);
+  const loader = document.getElementById("bootLoader");
+  if (withBoot && loader) {
+    loader.classList.remove("hidden");
+    setBootProgress(0, 10, "Подключение к Firebase...");
+  }
+
+  if (resetCache) {
+    try { localStorage.removeItem(CACHE_KEY); } catch (e) {}
+    cloudData = {
+      days: {}, hw: {}, schedule: null, schedDates: {},
+      bellsAll: null, bellsSat: null, bellsDates: {},
+      announcements: {}, customPresets: []
+    };
+    knownVersion = 0;
+  }
+
+  const ctrl = timeoutMs > 0 ? new AbortController() : null;
+  const timer = timeoutMs > 0 ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+  const signal = ctrl ? ctrl.signal : undefined;
+
   try {
     const t = Date.now();
-    // 1. Мгновенно качаем только лёгкие данные (без тяжёлых фоток ДЗ)
-    const keys = ["days", "schedule", "schedDates", "bellsAll", "bellsSat", "bellsDates", "announcements", "customPresets", "hwIndex"];
-    const results = await Promise.all(
-      keys.map(k => fetch(`${FB_URL}/school9g/${k}.json?t=${t}`, { signal: ctrl.signal, cache: "no-store" }).then(r => r.json()).catch(() => null))
-    );
-    const [days, schedule, schedDates, bellsAll, bellsSat, bellsDates, announcements, customPresets, hwIndex] = results;
+    const keys = [
+      "days", "schedule", "schedDates", "bellsAll",
+      "bellsSat", "bellsDates", "announcements", "customPresets", "hwIndex"
+    ];
+    const totalSteps = keys.length + 1;
+    let doneSteps = 0;
+    const fetched = {};
 
-    cloudData.days = days || {};
-    cloudData.schedule = schedule || null;
-    cloudData.schedDates = schedDates || {};
-    cloudData.bellsAll = bellsAll || null;
-    cloudData.bellsSat = bellsSat || null;
-    cloudData.bellsDates = bellsDates || {};
-    cloudData.announcements = announcements || {};
-    cloudData.customPresets = d.customPresets ? Object.values(d.customPresets).filter(Boolean) : [];
-    if (typeof renderCustomPresets === "function") renderCustomPresets();
-    if (hwIndex) {
-      // Ставим пустые маркеры для синих точек в календаре без скачивания самих фото
-      Object.keys(hwIndex).forEach(dKey => { if (!cloudData.hw[dKey]) cloudData.hw[dKey] = { _stub: true }; });
+    await Promise.all(keys.map(async k => {
+      const val = await fetchJsonStrict(`${FB_URL}/school9g/${k}.json?t=${t}`, signal);
+      fetched[k] = val;
+      doneSteps++;
+      if (withBoot) setBootProgress(doneSteps, totalSteps, `Загружено: ${k}`);
+    }));
+
+    cloudData.days = fetched.days || {};
+    cloudData.schedule = fetched.schedule || null;
+    cloudData.schedDates = fetched.schedDates || {};
+    cloudData.bellsAll = fetched.bellsAll || null;
+    cloudData.bellsSat = fetched.bellsSat || null;
+    cloudData.bellsDates = fetched.bellsDates || {};
+    cloudData.announcements = fetched.announcements || {};
+    cloudData.customPresets = fetched.customPresets
+      ? Object.values(fetched.customPresets).filter(Boolean)
+      : [];
+
+    if (fetched.hwIndex) {
+      Object.keys(fetched.hwIndex).forEach(dKey => {
+        if (!cloudData.hw[dKey]) cloudData.hw[dKey] = { _stub: true };
+      });
     }
 
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify(cloudData)); } catch (e) {}
-    if (typeof renderCustomPresets === "function") renderCustomPresets();
-    applyCloudState();
+    const dayHw = await fetchJsonStrict(
+      `${FB_URL}/school9g/hw/${selectedDateStr}.json?t=${Date.now()}`,
+      signal
+    );
+    if (dayHw) cloudData.hw[selectedDateStr] = dayHw;
+    else delete cloudData.hw[selectedDateStr];
+    doneSteps++;
+    if (withBoot) setBootProgress(doneSteps, totalSteps, "Отрисовка интерфейса...");
 
-    // 2. В фоне докачиваем ДЗ с фото ТОЛЬКО для текущей выбранной даты
-    await loadDayHw(selectedDateStr);
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(cloudData)); } catch (e) {}
+    applyCloudState();
+    if (typeof renderCustomPresets === "function") renderCustomPresets();
+
+    if (withBoot && loader) loader.classList.add("hidden");
+    return { ok: true };
   } catch (e) {
+    if (withBoot && loader) loader.classList.add("hidden");
+    const isTimeout = e && e.name === "AbortError";
+    return { ok: false, reason: isTimeout ? "timeout" : "network" };
   } finally {
-    clearTimeout(timer);
+    if (timer) clearTimeout(timer);
     isFetchingCloud = false;
   }
 }
+
 
 
   renderAnnouncements();
@@ -3038,7 +3139,7 @@ document.getElementById("applyCustomStatusBtn")?.addEventListener("click", async
 renderCustomPresets();
 
 applyCloudState();
-loadCloud();
+loadCloud({ withBoot: true, timeoutMs: 0 });
 
 async function checkCloudPulse() {
   if (document.hidden || isFetchingCloud) return;
@@ -3066,12 +3167,14 @@ document.addEventListener("visibilitychange", () => {
 });
 _rafTick = requestAnimationFrame(_liveClockLoop);
 document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
-  localStorage.removeItem(CACHE_KEY);
-  knownVersion = 0;
-  isFetchingCloud = false;
-  if (typeof showToast === "function") showToast("Загрузка из облака...");
-  await loadCloud();
-  if (typeof showToast === "function") showToast("Данные обновлены!");
+  const res = await loadCloud({ withBoot: true, timeoutMs: 25000, resetCache: true });
+  if (res.ok) {
+    if (typeof showToast === "function") showToast("Данные обновлены!");
+  } else if (res.reason === "timeout") {
+    showErrToast("Ошибка: тайм-аут 25 сек — Firebase не ответил");
+  } else {
+    showErrToast("Ошибка сети: не удалось обновить данные");
+  }
 });
 })();
 </script>
