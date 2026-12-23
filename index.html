@@ -3233,6 +3233,14 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     }
     if (installHint) installHint.style.display = 'none';
   });
-</script>            
+</script> 
+<script>
+  const _origToast = showToast;
+  showToast = function(msg) {
+    document.getElementById("toast")?.classList.remove("toast-err");
+    _origToast(msg);
+  };
+</script>
+  
 </body>
 </html>
