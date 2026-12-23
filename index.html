@@ -3241,6 +3241,45 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     _origToast(msg);
   };
 </script>
-  
+<script>
+  (() => {
+    const FB_ROOT = "https://firebasedatabase.app";
+    const CACHE_KEY = "gym2_9g_cloud_cache_v1";
+
+    async function loadFullTree() {
+      try {
+        const res = await fetch(`${FB_ROOT}.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const full = await res.json();
+        if (!full) return;
+
+        const cache = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
+        cache.days = full.days || {};
+        cache.schedule = full.schedule || null;
+        cache.schedDates = full.schedDates || {};
+        cache.bellsAll = full.bellsAll || null;
+        cache.bellsSat = full.bellsSat || null;
+        cache.bellsDates = full.bellsDates || {};
+        cache.announcements = full.announcements || {};
+        cache.customPresets = full.customPresets
+          ? Object.values(full.customPresets).filter(Boolean)
+          : [];
+        cache.hw = full.hw || {};
+
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+        } catch (e) {}
+
+        document.querySelector(".cal-cell.selected")?.click();
+      } catch (e) {}
+    }
+
+    window.addEventListener("load", () => setTimeout(loadFullTree, 400));
+    document.getElementById("forceSyncBtn")?.addEventListener("click", () => {
+      setTimeout(loadFullTree, 800);
+    });
+  })();
+</script>
+
 </body>
 </html>
