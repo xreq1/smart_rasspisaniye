@@ -3298,36 +3298,102 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     grid.insertAdjacentElement("afterend", hint);
   })();
 </script>
+
 <script>
   (() => {
     const END_MS = Date.parse("2027-01-11T00:00:00+03:00");
     if (Date.now() >= END_MS) return;
 
+    // Если захочешь внешнюю картинку — вставь прямую ссылку на .jpg/.webp внутрь кавычек
+    const CUSTOM_BG_URL = "";
+
+    const generatedSceneSvg = `
+      <svg xmlns="http://w3.org" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#040914"/>
+            <stop offset="52%" stop-color="#0b1d36"/>
+            <stop offset="100%" stop-color="#091526"/>
+          </linearGradient>
+          <radialGradient id="aurora1" cx="30%" cy="24%" r="48%">
+            <stop offset="0%" stop-color="#34d399" stop-opacity="0.34"/>
+            <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="#040914" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="aurora2" cx="76%" cy="22%" r="44%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.30"/>
+            <stop offset="60%" stop-color="#818cf8" stop-opacity="0.12"/>
+            <stop offset="100%" stop-color="#040914" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="moonGlow" cx="78%" cy="17%" r="16%">
+            <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#fef3c7" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="1440" height="900" fill="url(#sky)"/>
+        <rect width="1440" height="900" fill="url(#aurora1)"/>
+        <rect width="1440" height="900" fill="url(#aurora2)"/>
+        <rect width="1440" height="900" fill="url(#moonGlow)"/>
+        <circle cx="1120" cy="150" r="36" fill="#fef3c7" opacity="0.92"/>
+        <circle cx="1134" cy="142" r="32" fill="#091930"/>
+        <g fill="#e0f2fe" opacity="0.72">
+          <circle cx="120" cy="95" r="1.8"/><circle cx="265" cy="145" r="1.4"/>
+          <circle cx="410" cy="70" r="2.1"/><circle cx="560" cy="130" r="1.3"/>
+          <circle cx="710" cy="82" r="1.9"/><circle cx="885" cy="118" r="1.5"/>
+          <circle cx="990" cy="68" r="1.8"/><circle cx="1285" cy="96" r="2.0"/>
+          <circle cx="1365" cy="185" r="1.4"/><circle cx="195" cy="240" r="1.5"/>
+          <circle cx="645" cy="215" r="1.6"/><circle cx="940" cy="245" r="1.3"/>
+        </g>
+        <path d="M0 735 Q340 660 710 725 T1440 700 L1440 900 L0 900 Z" fill="#0d223d"/>
+        <path d="M0 790 Q420 730 860 785 T1440 760 L1440 900 L0 900 Z" fill="#132f52"/>
+        <g fill="#061222">
+          <polygon points="90,775 130,625 170,775"/>
+          <polygon points="100,715 130,585 160,715"/>
+          <polygon points="180,795 232,590 284,795"/>
+          <polygon points="195,710 232,545 269,710"/>
+          <polygon points="1150,790 1200,595 1250,790"/>
+          <polygon points="1164,705 1200,550 1236,705"/>
+          <polygon points="1270,780 1326,565 1382,780"/>
+          <polygon points="1285,690 1326,515 1367,690"/>
+        </g>
+      </svg>
+    `.trim();
+
+    const bgUrl = CUSTOM_BG_URL || `data:image/svg+xml;charset=utf-8,${encodeURIComponent(generatedSceneSvg)}`;
+
     const style = document.createElement("style");
-    style.id = "ny-theme-style";
+    style.id = "ny-full-redesign";
     style.textContent = `
       body.ny-active {
-        background-color: #070d18 !important;
+        background-color: #050c17 !important;
         background-image:
-          radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.2), transparent 38%),
-          radial-gradient(circle at 88% 12%, rgba(244, 63, 94, 0.14), transparent 34%),
-          radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.14), transparent 42%) !important;
+          linear-gradient(180deg, rgba(4, 10, 22, 0.42), rgba(4, 10, 22, 0.72)),
+          url("${bgUrl}") !important;
+        background-size: cover !important;
+        background-position: center !important;
+        background-attachment: fixed !important;
       }
       body.ny-active .header,
       body.ny-active .hero-card,
       body.ny-active .cal-panel,
       body.ny-active .schedule-panel,
-      body.ny-active .info-card {
-        border-color: rgba(186, 230, 253, 0.2) !important;
-        box-shadow: 0 10px 28px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+      body.ny-active .info-card,
+      body.ny-active #pwa-install-card,
+      body.ny-active .ann-banner {
+        background: linear-gradient(155deg, rgba(11, 25, 46, 0.76), rgba(7, 17, 33, 0.86)) !important;
+        backdrop-filter: blur(14px) saturate(130%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(130%) !important;
+        border: 1px solid rgba(186, 230, 253, 0.24) !important;
+        box-shadow: 0 12px 32px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
       }
       body.ny-active .hero-card::before {
-        background: linear-gradient(90deg, #38bdf8, #e0f2fe, #f43f5e, #10b981, #fbbf24) !important;
         height: 3px !important;
+        background: linear-gradient(90deg, #34d399, #38bdf8, #fef08a, #fb7185, #34d399) !important;
       }
       body.ny-active .class-badge {
-        background: linear-gradient(135deg, #0284c7, #38bdf8) !important;
-        box-shadow: 0 4px 18px rgba(56, 189, 248, 0.35) !important;
+        background: linear-gradient(135deg, #059669, #0284c7) !important;
+        border: 1px solid rgba(254, 240, 138, 0.45) !important;
+        box-shadow: 0 4px 18px rgba(52, 211, 153, 0.35) !important;
         position: relative;
       }
       body.ny-active .class-badge::after {
@@ -3336,6 +3402,53 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
         top: -8px;
         right: -8px;
         font-size: 0.85rem;
+      }
+      body.ny-active .countdown-box,
+      body.ny-active .progress-block,
+      body.ny-active .segmented-control {
+        background: rgba(5, 13, 27, 0.62) !important;
+        border-color: rgba(186, 230, 253, 0.2) !important;
+      }
+      body.ny-active .countdown-timer {
+        color: #fef3c7 !important;
+        text-shadow: 0 0 14px rgba(251, 191, 36, 0.3);
+      }
+      body.ny-active .bar-fill {
+        background: linear-gradient(90deg, #34d399, #38bdf8, #fef08a) !important;
+      }
+      body.ny-active .lesson-card,
+      body.ny-active .cal-cell:not(.empty) {
+        background: rgba(15, 33, 58, 0.68) !important;
+        border-color: rgba(186, 230, 253, 0.16) !important;
+      }
+      body.ny-active .lesson-card.current {
+        background: linear-gradient(95deg, rgba(16, 185, 129, 0.26), rgba(56, 189, 248, 0.2)) !important;
+        border-color: rgba(254, 240, 138, 0.55) !important;
+      }
+      body.ny-active .cal-cell.selected {
+        background: rgba(56, 189, 248, 0.26) !important;
+        border-color: #7dd3fc !important;
+      }
+      body.ny-active .cal-cell.today {
+        border-color: #fde68a !important;
+        box-shadow: inset 0 0 0 1px rgba(253, 230, 138, 0.7) !important;
+      }
+      body.ny-active .room-pill,
+      body.ny-active .room-tag {
+        background: rgba(56, 189, 248, 0.18) !important;
+        border-color: rgba(125, 211, 252, 0.42) !important;
+        color: #bae6fd !important;
+      }
+      body.ny-active .hw-box {
+        background: rgba(8, 28, 48, 0.7) !important;
+        border-color: rgba(125, 211, 252, 0.32) !important;
+      }
+      body.ny-active .legend-item {
+        background: rgba(255, 255, 255, 0.045) !important;
+        border: 1px solid rgba(186, 230, 253, 0.08);
+      }
+      body.ny-active .legend-code {
+        color: #fde68a !important;
       }
       #ny-garland {
         display: flex;
@@ -3349,15 +3462,15 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        animation: ny-twinkle 1.8s infinite alternate ease-in-out;
+        animation: ny-twinkle 1.7s infinite alternate ease-in-out;
       }
-      .ny-bulb:nth-child(4n+1) { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; animation-delay: 0s; }
-      .ny-bulb:nth-child(4n+2) { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; animation-delay: 0.45s; }
-      .ny-bulb:nth-child(4n+3) { background: #f43f5e; box-shadow: 0 0 8px #f43f5e; animation-delay: 0.9s; }
-      .ny-bulb:nth-child(4n)   { background: #34d399; box-shadow: 0 0 8px #34d399; animation-delay: 1.35s; }
+      .ny-bulb:nth-child(4n+1) { background: #38bdf8; box-shadow: 0 0 9px #38bdf8; animation-delay: 0s; }
+      .ny-bulb:nth-child(4n+2) { background: #fde047; box-shadow: 0 0 9px #fde047; animation-delay: 0.4s; }
+      .ny-bulb:nth-child(4n+3) { background: #fb7185; box-shadow: 0 0 9px #fb7185; animation-delay: 0.8s; }
+      .ny-bulb:nth-child(4n)   { background: #34d399; box-shadow: 0 0 9px #34d399; animation-delay: 1.2s; }
       @keyframes ny-twinkle {
-        0% { opacity: 0.4; transform: scale(0.88); }
-        100% { opacity: 1; transform: scale(1.18); }
+        0% { opacity: 0.38; transform: scale(0.86); }
+        100% { opacity: 1; transform: scale(1.2); }
       }
       #ny-snow {
         position: fixed;
@@ -3369,7 +3482,7 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
       .ny-flake {
         position: absolute;
         top: -16px;
-        color: rgba(224, 242, 254, 0.82);
+        color: rgba(224, 242, 254, 0.85);
         user-select: none;
         animation: ny-fall linear infinite;
       }
@@ -3392,11 +3505,11 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     const snow = document.createElement("div");
     snow.id = "ny-snow";
     const glyphs = ["❄", "❅", "•"];
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 28; i++) {
       const f = document.createElement("span");
       f.className = "ny-flake";
       f.textContent = glyphs[i % glyphs.length];
-      f.style.left = `${(i * 3.9 + (i % 5)) % 100}%`;
+      f.style.left = `${(i * 3.7 + (i % 5)) % 100}%`;
       f.style.fontSize = `${8 + (i % 4) * 3}px`;
       f.style.opacity = `${0.35 + (i % 4) * 0.16}`;
       f.style.animationDuration = `${7 + (i % 6) * 2.1}s`;
