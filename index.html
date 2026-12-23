@@ -3298,6 +3298,133 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     grid.insertAdjacentElement("afterend", hint);
   })();
 </script>
+<script>
+  (() => {
+    const END_MS = Date.parse("2027-01-11T00:00:00+03:00");
+    if (Date.now() >= END_MS) return;
+
+    const style = document.createElement("style");
+    style.id = "ny-theme-style";
+    style.textContent = `
+      body.ny-active {
+        background-color: #070d18 !important;
+        background-image:
+          radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.2), transparent 38%),
+          radial-gradient(circle at 88% 12%, rgba(244, 63, 94, 0.14), transparent 34%),
+          radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.14), transparent 42%) !important;
+      }
+      body.ny-active .header,
+      body.ny-active .hero-card,
+      body.ny-active .cal-panel,
+      body.ny-active .schedule-panel,
+      body.ny-active .info-card {
+        border-color: rgba(186, 230, 253, 0.2) !important;
+        box-shadow: 0 10px 28px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+      }
+      body.ny-active .hero-card::before {
+        background: linear-gradient(90deg, #38bdf8, #e0f2fe, #f43f5e, #10b981, #fbbf24) !important;
+        height: 3px !important;
+      }
+      body.ny-active .class-badge {
+        background: linear-gradient(135deg, #0284c7, #38bdf8) !important;
+        box-shadow: 0 4px 18px rgba(56, 189, 248, 0.35) !important;
+        position: relative;
+      }
+      body.ny-active .class-badge::after {
+        content: "❄️";
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        font-size: 0.85rem;
+      }
+      #ny-garland {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        padding: 4px 10px 2px;
+        margin-bottom: 2px;
+        pointer-events: none;
+      }
+      .ny-bulb {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        animation: ny-twinkle 1.8s infinite alternate ease-in-out;
+      }
+      .ny-bulb:nth-child(4n+1) { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; animation-delay: 0s; }
+      .ny-bulb:nth-child(4n+2) { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; animation-delay: 0.45s; }
+      .ny-bulb:nth-child(4n+3) { background: #f43f5e; box-shadow: 0 0 8px #f43f5e; animation-delay: 0.9s; }
+      .ny-bulb:nth-child(4n)   { background: #34d399; box-shadow: 0 0 8px #34d399; animation-delay: 1.35s; }
+      @keyframes ny-twinkle {
+        0% { opacity: 0.4; transform: scale(0.88); }
+        100% { opacity: 1; transform: scale(1.18); }
+      }
+      #ny-snow {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 40;
+      }
+      .ny-flake {
+        position: absolute;
+        top: -16px;
+        color: rgba(224, 242, 254, 0.82);
+        user-select: none;
+        animation: ny-fall linear infinite;
+      }
+      @keyframes ny-fall {
+        to { transform: translateY(106vh) translateX(24px) rotate(220deg); }
+      }
+    `;
+    document.head.appendChild(style);
+    document.body.classList.add("ny-active");
+
+    const header = document.querySelector(".header");
+    let garland = null;
+    if (header) {
+      garland = document.createElement("div");
+      garland.id = "ny-garland";
+      garland.innerHTML = Array.from({ length: 14 }, () => '<span class="ny-bulb"></span>').join("");
+      header.insertAdjacentElement("beforebegin", garland);
+    }
+
+    const snow = document.createElement("div");
+    snow.id = "ny-snow";
+    const glyphs = ["❄", "❅", "•"];
+    for (let i = 0; i < 26; i++) {
+      const f = document.createElement("span");
+      f.className = "ny-flake";
+      f.textContent = glyphs[i % glyphs.length];
+      f.style.left = `${(i * 3.9 + (i % 5)) % 100}%`;
+      f.style.fontSize = `${8 + (i % 4) * 3}px`;
+      f.style.opacity = `${0.35 + (i % 4) * 0.16}`;
+      f.style.animationDuration = `${7 + (i % 6) * 2.1}s`;
+      f.style.animationDelay = `-${(i * 0.9) % 10}s`;
+      snow.appendChild(f);
+    }
+    document.body.appendChild(snow);
+
+    function disableNy() {
+      document.body.classList.remove("ny-active");
+      style.remove();
+      snow.remove();
+      if (garland) garland.remove();
+    }
+
+    const msLeft = END_MS - Date.now();
+    if (msLeft <= 2147483647) {
+      setTimeout(disableNy, Math.max(0, msLeft));
+    } else {
+      const watcher = setInterval(() => {
+        if (Date.now() >= END_MS) {
+          clearInterval(watcher);
+          disableNy();
+        }
+      }, 60000);
+    }
+  })();
+</script>
 
 
 </body>
