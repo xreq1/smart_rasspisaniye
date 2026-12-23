@@ -3280,6 +3280,25 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     });
   })();
 </script>
+<script>
+  (() => {
+    const grid = document.getElementById("calGrid");
+    if (!grid || document.getElementById("calHwHint")) return;
+
+    const hint = document.createElement("div");
+    hint.id = "calHwHint";
+    hint.style.cssText =
+      "margin-top:8px;font-size:0.74rem;color:var(--text-secondary);" +
+      "display:flex;align-items:center;justify-content:center;gap:6px;" +
+      "text-align:center;line-height:1.3;";
+    hint.innerHTML =
+      '<span style="width:6px;height:6px;border-radius:50%;background:#38bdf8;flex-shrink:0;"></span>' +
+      '<span>Нажмите на любую дату, чтобы посмотреть ДЗ и расписание</span>';
+
+    grid.insertAdjacentElement("afterend", hint);
+  })();
+</script>
+
 
 </body>
 </html>
