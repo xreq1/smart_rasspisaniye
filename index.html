@@ -3693,13 +3693,21 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     const END_MS = Date.parse("2027-01-11T00:00:00+03:00");
     if (Date.now() >= END_MS) return;
 
+    // 1. Сначала забираем текущую картинку фона, пока она ещё на месте
+    const currentBg = getComputedStyle(document.body).backgroundImage;
+    const urlMatch = currentBg.match(/url\((["']?)(.*?)\1\)/);
+    if (urlMatch && urlMatch[2]) {
+      document.documentElement.style.setProperty("--ny-bg-override", `url("${urlMatch[2]}")`);
+    }
+
+    // 2. И только потом добавляем стили прозрачности
     const glassStyle = document.createElement("style");
     glassStyle.id = "ny-more-transparent";
     glassStyle.textContent = `
       body.ny-active {
         background-image:
           linear-gradient(180deg, rgba(4, 10, 22, 0.24), rgba(4, 10, 22, 0.48)),
-          var(--ny-bg-override, none) !important;
+          var(--ny-bg-override) !important;
       }
 
       body.ny-active .header,
@@ -3731,13 +3739,6 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
       }
     `;
     document.head.appendChild(glassStyle);
-
-    // Сохраняем уже установленную картинку фона (встроенную или CUSTOM_BG_URL) без перезаписи
-    const currentBg = getComputedStyle(document.body).backgroundImage;
-    const urlMatch = currentBg.match(/url\((["']?)(.*?)\1\)/);
-    if (urlMatch && urlMatch[2]) {
-      document.documentElement.style.setProperty("--ny-bg-override", `url("${urlMatch[2]}")`);
-    }
 
     const msLeft = END_MS - Date.now();
     if (msLeft <= 2147483647) {
