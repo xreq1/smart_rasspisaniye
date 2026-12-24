@@ -4617,6 +4617,198 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     }
   })();
 </script>
+<script>
+  (() => {
+    const fontLink = document.createElement("link");
+    fontLink.rel = "stylesheet";
+    fontLink.href = "https://googleapis.com";
+    document.head.appendChild(fontLink);
+
+    const sketchStyle = document.createElement("style");
+    sketchStyle.id = "notebook-full-handdrawn";
+    sketchStyle.textContent = `
+      /* Весь текст, кнопки, поля и цифры таймеров — рукописной ручкой */
+      body.theme-notebook,
+      body.theme-notebook *,
+      body.theme-notebook *::before,
+      body.theme-notebook *::after,
+      body.theme-notebook button,
+      body.theme-notebook input,
+      body.theme-notebook textarea,
+      body.theme-notebook #countdownTimer,
+      body.theme-notebook #liveClock,
+      body.theme-notebook #nyExpireCountdown,
+      body.theme-notebook .lesson-num,
+      body.theme-notebook .room-pill,
+      body.theme-notebook .progress-value,
+      body.theme-notebook .cal-num,
+      body.theme-notebook .legend-code {
+        font-family: 'Caveat', cursive !important;
+      }
+
+      body.theme-notebook {
+        font-size: 18px !important;
+        line-height: 1.2 !important;
+      }
+
+      body.theme-notebook #countdownTimer {
+        font-size: 2.75rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.03em !important;
+        color: #1d4ed8 !important;
+        background: none !important;
+        -webkit-background-clip: initial !important;
+        background-clip: initial !important;
+        -webkit-text-fill-color: #1d4ed8 !important;
+        filter: none !important;
+        transform: rotate(-1deg);
+      }
+
+      body.theme-notebook #liveClock {
+        font-size: 1.25rem !important;
+        font-weight: 700 !important;
+        color: #1e40af !important;
+        background: rgba(254, 249, 195, 0.72) !important;
+        border: 1.8px solid #1d4ed8 !important;
+        border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px !important;
+        padding: 2px 10px !important;
+      }
+
+      /* Неровные «нарисованные от руки» контуры у всех карточек, кнопок и рамок */
+      body.theme-notebook .header,
+      body.theme-notebook .hero-card,
+      body.theme-notebook .cal-panel,
+      body.theme-notebook .schedule-panel,
+      body.theme-notebook .info-card,
+      body.theme-notebook #pwa-install-card,
+      body.theme-notebook .ann-banner,
+      body.theme-notebook .modal {
+        border: 2px solid #1d4ed8 !important;
+        border-radius: 24px 8px 20px 10px / 10px 22px 9px 24px !important;
+        box-shadow: 3px 4px 0 rgba(29, 78, 216, 0.16) !important;
+      }
+
+      body.theme-notebook .lesson-card,
+      body.theme-notebook .countdown-box,
+      body.theme-notebook .progress-block,
+      body.theme-notebook .hw-box,
+      body.theme-notebook .ann-item,
+      body.theme-notebook .legend-item,
+      body.theme-notebook .tp-card {
+        border: 1.8px solid #2563eb !important;
+        border-radius: 18px 6px 16px 7px / 7px 16px 6px 18px !important;
+        box-shadow: 2px 3px 0 rgba(37, 99, 235, 0.14) !important;
+      }
+
+      body.theme-notebook .lesson-card:nth-child(odd) {
+        transform: rotate(-0.35deg);
+      }
+      body.theme-notebook .lesson-card:nth-child(even) {
+        transform: rotate(0.3deg);
+      }
+
+      body.theme-notebook .icon-btn,
+      body.theme-notebook .seg-btn,
+      body.theme-notebook .edit-hw-btn,
+      body.theme-notebook .room-pill,
+      body.theme-notebook .room-tag,
+      body.theme-notebook .status-pill,
+      body.theme-notebook .end-time-pill,
+      body.theme-notebook .lesson-num,
+      body.theme-notebook .cal-cell:not(.empty) {
+        border: 1.6px solid #1d4ed8 !important;
+        border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px !important;
+      }
+
+      body.theme-notebook .class-badge {
+        border: 2px solid #1e3a8a !important;
+        border-radius: 14px 22px 12px 20px / 20px 12px 22px 14px !important;
+        transform: rotate(-3deg);
+        font-size: 1.6rem !important;
+      }
+
+      /* Полоска прогресса как заштрихованная маркером линия */
+      body.theme-notebook .bar-track {
+        height: 13px !important;
+        border: 1.8px solid #1d4ed8 !important;
+        border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px !important;
+        background: rgba(255, 255, 255, 0.75) !important;
+      }
+
+      body.theme-notebook .bar-fill {
+        background: repeating-linear-gradient(
+          -55deg,
+          #2563eb 0px,
+          #2563eb 6px,
+          #60a5fa 6px,
+          #60a5fa 10px
+        ) !important;
+      }
+
+      body.theme-notebook .bar-fill.break-fill {
+        background: repeating-linear-gradient(
+          -55deg,
+          #ef4444 0px,
+          #ef4444 6px,
+          #fca5a5 6px,
+          #fca5a5 10px
+        ) !important;
+      }
+
+      body.theme-notebook .nb-doodle-icon {
+        width: 18px;
+        height: 18px;
+        display: inline-block;
+        vertical-align: -3px;
+        margin-right: 3px;
+        stroke: #1d4ed8;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    `;
+    document.head.appendChild(sketchStyle);
+
+    // Рисованные от руки SVG-иконки вместо стандартных эмодзи на кнопках
+    const doodles = {
+      sync: '<svg class="nb-doodle-icon" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"/><path d="M4 20v-4.5h4.5"/></svg>',
+      brush: '<svg class="nb-doodle-icon" viewBox="0 0 24 24"><path d="M18.5 3.5c1.2 1.2 1 3-.3 4.3l-6.8 6.8-3.2-3.2 6.8-6.8c1.3-1.3 2.3-2.3 3.5-1.1Z"/><path d="M8.2 11.4C5.5 12 5 14.8 4 17.5c2.7-.2 5.4-.8 6.4-3.1"/></svg>',
+      code: '<svg class="nb-doodle-icon" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 5l-3 14"/></svg>',
+      pin: '<svg class="nb-doodle-icon" viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3H7l3-3-1-6Z"/><path d="M12 13v7"/></svg>'
+    };
+
+    const buttonSnapshots = new Map();
+
+    function setHanddrawnIcons(enable) {
+      const targets = [
+        ["forceSyncBtn", doodles.sync],
+        ["openThemesModal", `${doodles.brush}Темы`],
+        ["openAdminModal", doodles.code]
+      ];
+      targets.forEach(([id, html]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!buttonSnapshots.has(id)) buttonSnapshots.set(id, el.innerHTML);
+        el.innerHTML = enable ? html : buttonSnapshots.get(id);
+      });
+
+      const hint = document.getElementById("calHwHint");
+      if (hint) {
+        if (!buttonSnapshots.has("calHwHint")) buttonSnapshots.set("calHwHint", hint.innerHTML);
+        hint.innerHTML = enable
+          ? `${doodles.pin}<span>Нажмите на любую дату, чтобы посмотреть ДЗ и расписание</span>`
+          : buttonSnapshots.get("calHwHint");
+      }
+    }
+
+    const observer = new MutationObserver(() => {
+      setHanddrawnIcons(document.body.classList.contains("theme-notebook"));
+    });
+    observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    setHanddrawnIcons(document.body.classList.contains("theme-notebook"));
+  })();
+</script>
 
 </body>
 </html>
