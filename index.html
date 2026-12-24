@@ -4242,7 +4242,7 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
       const m = Math.floor((totalSec % 3600) / 60);
       const s = totalSec % 60;
       const pad = (n) => String(n).padStart(2, "0");
-      return `${d}д ${pad(h)}:${pad(m)}:${pad(s)}`;
+      return `${pad(d)}д ${pad(h)}:${pad(m)}:${pad(s)}`;
     }
 
     function updateExpireTimer() {
