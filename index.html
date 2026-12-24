@@ -4024,6 +4024,270 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     }
   })();
 </script>
+<script>
+  (() => {
+    const END_MS = Date.parse("2027-01-11T00:00:00+03:00");
+    const STORAGE_KEY = "gym2_9g_theme_v1";
+
+    const controls = document.querySelector(".header-controls");
+    if (!controls || document.getElementById("openThemesModal")) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "openThemesModal";
+    btn.className = "icon-btn";
+    btn.title = "Выбор темы оформления";
+    btn.textContent = "🖌️ Темы";
+    controls.appendChild(btn);
+
+    const uiStyle = document.createElement("style");
+    uiStyle.id = "theme-picker-ui";
+    uiStyle.textContent = `
+      .tp-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .tp-card {
+        width: 100%;
+        text-align: left;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px 14px;
+        color: var(--text-primary);
+        font-family: inherit;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        transition: border-color 0.18s ease, transform 0.12s ease, background 0.18s ease;
+      }
+      .tp-card:hover:not(:disabled) {
+        border-color: var(--border-active);
+      }
+      .tp-card.selected {
+        border-color: #38bdf8;
+        box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45), 0 6px 20px rgba(2, 132, 199, 0.22);
+      }
+      .tp-card:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .tp-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .tp-name-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .tp-swatch {
+        width: 28px;
+        height: 28px;
+        border-radius: 9px;
+        flex-shrink: 0;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+      }
+      .tp-swatch.base {
+        background: linear-gradient(135deg, #090b10 20%, #6366f1 65%, #06b6d4 100%);
+      }
+      .tp-swatch.ny {
+        background: linear-gradient(135deg, #059669 10%, #38bdf8 55%, #fde047 100%);
+      }
+      .tp-title {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #f8fafc;
+      }
+      .tp-desc {
+        font-size: 0.76rem;
+        color: var(--text-secondary);
+        line-height: 1.35;
+      }
+      .tp-badges {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-shrink: 0;
+      }
+      .tp-badge {
+        font-size: 0.64rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 3px 7px;
+        border-radius: 999px;
+      }
+      .tp-badge.limited {
+        background: rgba(251, 191, 36, 0.16);
+        border: 1px solid rgba(253, 230, 138, 0.45);
+        color: #fde68a;
+      }
+      .tp-badge.active {
+        background: rgba(16, 185, 129, 0.2);
+        border: 1px solid rgba(52, 211, 153, 0.45);
+        color: #6ee7b7;
+      }
+      .tp-expire {
+        margin-top: 2px;
+        padding-top: 6px;
+        border-top: 1px dashed rgba(255, 255, 255, 0.1);
+        font-size: 0.73rem;
+        color: #fca5a5;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+      }
+      .tp-expire-digits {
+        font-family: 'JetBrains Mono', monospace;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        color: #ef4444;
+      }
+    `;
+    document.head.appendChild(uiStyle);
+
+    const modal = document.createElement("div");
+    modal.className = "modal-backdrop";
+    modal.id = "themesModal";
+    modal.innerHTML = `
+      <div class="modal" style="max-width: 420px;">
+        <div class="modal-header">
+          <h2>🖌️ Темы оформления</h2>
+          <button type="button" class="close-btn" id="closeThemesModal">&times;</button>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 10px;">
+          Выбор сохраняется на этом устройстве и не сбивает таймер уроков.
+        </p>
+        <div class="tp-list">
+          <button type="button" class="tp-card" data-theme="base">
+            <div class="tp-top">
+              <div class="tp-name-wrap">
+                <span class="tp-swatch base"></span>
+                <div>
+                  <div class="tp-title">Основная</div>
+                  <div class="tp-desc">Классический тёмный интерфейс 9Г</div>
+                </div>
+              </div>
+              <div class="tp-badges">
+                <span class="tp-badge active" data-active-for="base" style="display:none;">Выбрана</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="tp-card" data-theme="ny">
+            <div class="tp-top">
+              <div class="tp-name-wrap">
+                <span class="tp-swatch ny"></span>
+                <div>
+                  <div class="tp-title">Новогодняя (2026/2027)</div>
+                  <div class="tp-desc">Северное сияние, стекло, гирлянда, снег и таймлайн ДЗ</div>
+                </div>
+              </div>
+              <div class="tp-badges">
+                <span class="tp-badge limited">Лимит</span>
+                <span class="tp-badge active" data-active-for="ny" style="display:none;">Выбрана</span>
+              </div>
+            </div>
+            <div class="tp-expire">
+              <span>Станет недоступна через:</span>
+              <span class="tp-expire-digits" id="nyExpireCountdown">--д --:--:--</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const nyAvailable = () => Date.now() < END_MS;
+
+    function getSavedTheme() {
+      if (!nyAvailable()) return "base";
+      const val = localStorage.getItem(STORAGE_KEY);
+      return val === "base" ? "base" : "ny";
+    }
+
+    function applyTheme(theme) {
+      const target = theme === "ny" && nyAvailable() ? "ny" : "base";
+      const isNy = target === "ny";
+
+      document.body.classList.toggle("ny-active", isNy);
+      const garland = document.getElementById("ny-garland");
+      const snow = document.getElementById("ny-snow");
+      if (garland) garland.style.display = isNy ? "" : "none";
+      if (snow) snow.style.display = isNy ? "" : "none";
+
+      modal.querySelectorAll(".tp-card").forEach((card) => {
+        const key = card.dataset.theme;
+        const selected = key === target;
+        card.classList.toggle("selected", selected);
+        const badge = card.querySelector(`[data-active-for="${key}"]`);
+        if (badge) badge.style.display = selected ? "inline-block" : "none";
+        if (key === "ny") card.disabled = !nyAvailable();
+      });
+    }
+
+    function formatExpireLeft(ms) {
+      if (ms <= 0) return "недоступна";
+      const totalSec = Math.floor(ms / 1000);
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d}д ${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+
+    function updateExpireTimer() {
+      const el = document.getElementById("nyExpireCountdown");
+      const left = END_MS - Date.now();
+      if (el) el.textContent = formatExpireLeft(left);
+      if (left <= 0) {
+        localStorage.setItem(STORAGE_KEY, "base");
+        applyTheme("base");
+      }
+    }
+
+    modal.querySelectorAll(".tp-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const chosen = card.dataset.theme;
+        if (chosen === "ny" && !nyAvailable()) return;
+        localStorage.setItem(STORAGE_KEY, chosen);
+        applyTheme(chosen);
+        if (typeof showToast === "function") {
+          showToast(
+            chosen === "ny"
+              ? "Включена тема: Новогодняя (2026/2027)"
+              : "Включена тема: Основная"
+          );
+        }
+      });
+    });
+
+    btn.addEventListener("click", () => {
+      updateExpireTimer();
+      applyTheme(getSavedTheme());
+      modal.classList.add("open");
+    });
+
+    const closeModal = () => modal.classList.remove("open");
+    document.getElementById("closeThemesModal")?.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    applyTheme(getSavedTheme());
+    updateExpireTimer();
+    setInterval(updateExpireTimer, 1000);
+  })();
+</script>
 
 </body>
 </html>
