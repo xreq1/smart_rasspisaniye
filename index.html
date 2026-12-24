@@ -4288,6 +4288,45 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     setInterval(updateExpireTimer, 1000);
   })();
 </script>
+<script>
+  (() => {
+    // Вставь путь к файлу рядом с index.html (например "./ny-icon.jpg") или прямую ссылку на картинку
+    const SWATCH_URL = "https://png.pngtree.com/thumb_back/fw800/background/20261122/pngtree-cabin-under-green-purple-aurora-borealis-and-glowing-pine-tree-image_22761359.webp";
+
+    const fallbackSvg = `
+      <svg xmlns="http://w3.org" viewBox="0 0 64 64">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#061428"/>
+            <stop offset="60%" stop-color="#0e3a5c"/>
+            <stop offset="100%" stop-color="#082032"/>
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="14" fill="url(#g)"/>
+        <circle cx="46" cy="17" r="7" fill="#fef08a"/>
+        <polygon points="32,14 19,38 45,38" fill="#10b981"/>
+        <polygon points="32,26 15,52 49,52" fill="#059669"/>
+        <circle cx="32" cy="13" r="3" fill="#fde047"/>
+        <circle cx="26" cy="34" r="2.2" fill="#fb7185"/>
+        <circle cx="38" cy="43" r="2.2" fill="#38bdf8"/>
+        <rect x="0" y="52" width="64" height="12" fill="#e0f2fe" opacity="0.85"/>
+      </svg>
+    `.trim();
+
+    const imgSrc = SWATCH_URL || `data:image/svg+xml;charset=utf-8,${encodeURIComponent(fallbackSvg)}`;
+
+    const s = document.createElement("style");
+    s.textContent = `
+      .tp-swatch.ny {
+        background-image: url("${imgSrc}") !important;
+        background-size: cover !important;
+        background-position: center !important;
+        background-repeat: no-repeat !important;
+      }
+    `;
+    document.head.appendChild(s);
+  })();
+</script>
 
 </body>
 </html>
