@@ -4341,6 +4341,282 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     reformat();
   })();
 </script>
-  
+<script>
+  (() => {
+    const STORAGE_KEY = "gym2_9g_theme_v1";
+    const modal = document.getElementById("themesModal");
+    const list = modal?.querySelector(".tp-list");
+    if (!modal || !list || list.querySelector('[data-theme="notebook"]')) return;
+
+    // 1. Подключаем рукописный шрифт Caveat с поддержкой кириллицы
+    const fontLink = document.createElement("link");
+    fontLink.rel = "stylesheet";
+    fontLink.href = "https://googleapis.com";
+    document.head.appendChild(fontLink);
+
+    // 2. Стили темы «Тетрадь в клетку»
+    const nbStyle = document.createElement("style");
+    nbStyle.id = "theme-notebook-style";
+    nbStyle.textContent = `
+      .tp-swatch.notebook {
+        background-color: #fbfdff;
+        background-image:
+          linear-gradient(90deg, transparent 5px, rgba(239, 68, 68, 0.7) 5px, rgba(239, 68, 68, 0.7) 6.5px, transparent 6.5px),
+          linear-gradient(to right, rgba(56, 189, 248, 0.45) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(56, 189, 248, 0.45) 1px, transparent 1px);
+        background-size: 100% 100%, 7px 7px, 7px 7px;
+      }
+
+      /* Бумага в голубую клетку и красная линия полей слева */
+      body.theme-notebook {
+        background-color: #f8fbff !important;
+        background-image:
+          linear-gradient(90deg, transparent 22px, rgba(239, 68, 68, 0.55) 22px, rgba(239, 68, 68, 0.55) 23.5px, transparent 23.5px),
+          linear-gradient(to right, rgba(56, 189, 248, 0.28) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(56, 189, 248, 0.28) 1px, transparent 1px) !important;
+        background-size: 100% 100%, 20px 20px, 20px 20px !important;
+        background-attachment: local !important;
+        color: #1e3a8a !important;
+      }
+
+      /* Листы/карточки поверх тетради */
+      body.theme-notebook .header,
+      body.theme-notebook .hero-card,
+      body.theme-notebook .cal-panel,
+      body.theme-notebook .schedule-panel,
+      body.theme-notebook .info-card,
+      body.theme-notebook #pwa-install-card,
+      body.theme-notebook .ann-banner,
+      body.theme-notebook .modal {
+        background: rgba(255, 255, 255, 0.78) !important;
+        border: 1.5px solid rgba(56, 189, 248, 0.55) !important;
+        box-shadow: 0 6px 18px rgba(30, 58, 138, 0.08) !important;
+        color: #1e3a8a !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+
+      body.theme-notebook .hero-card::before {
+        background: rgba(239, 68, 68, 0.65) !important;
+        height: 2px !important;
+      }
+
+      /* Рукописный шрифт синей ручкой на заголовках, предметах и ДЗ */
+      body.theme-notebook h1,
+      body.theme-notebook h2,
+      body.theme-notebook #heroTitle,
+      body.theme-notebook #selectedDayTitle,
+      body.theme-notebook .lesson-name,
+      body.theme-notebook .hw-box,
+      body.theme-notebook .ann-item-title,
+      body.theme-notebook .ann-item-text {
+        font-family: 'Caveat', cursive !important;
+        color: #1d4ed8 !important;
+        letter-spacing: 0.01em;
+      }
+
+      body.theme-notebook .lesson-name {
+        font-size: 1.32rem !important;
+        line-height: 1.12 !important;
+      }
+
+      body.theme-notebook .hw-box {
+        font-size: 1.18rem !important;
+        line-height: 1.2 !important;
+        background: rgba(239, 246, 255, 0.85) !important;
+        border: 1px dashed rgba(59, 130, 246, 0.5) !important;
+        border-left: 3px solid #ef4444 !important;
+      }
+
+      body.theme-notebook #heroTitle,
+      body.theme-notebook #selectedDayTitle {
+        font-size: 1.55rem !important;
+      }
+
+      body.theme-notebook p,
+      body.theme-notebook .current-sub,
+      body.theme-notebook .progress-title,
+      body.theme-notebook .progress-footer,
+      body.theme-notebook .lesson-time-row,
+      body.theme-notebook .break-chip,
+      body.theme-notebook .floor-hint,
+      body.theme-notebook .legend-desc,
+      body.theme-notebook .cal-weekdays,
+      body.theme-notebook #calHwHint {
+        color: #334155 !important;
+      }
+
+      body.theme-notebook .countdown-box,
+      body.theme-notebook .progress-block,
+      body.theme-notebook .segmented-control,
+      body.theme-notebook .lesson-card,
+      body.theme-notebook .cal-cell:not(.empty),
+      body.theme-notebook .ann-item,
+      body.theme-notebook .legend-item,
+      body.theme-notebook .tp-card {
+        background: rgba(255, 255, 255, 0.82) !important;
+        border-color: rgba(56, 189, 248, 0.45) !important;
+        color: #1e3a8a !important;
+      }
+
+      body.theme-notebook .lesson-card.current {
+        background: rgba(254, 249, 195, 0.72) !important;
+        border: 1.5px solid #ef4444 !important;
+      }
+
+      body.theme-notebook .cal-cell.selected {
+        background: rgba(186, 230, 253, 0.6) !important;
+        border-color: #1d4ed8 !important;
+      }
+
+      body.theme-notebook .cal-cell.today {
+        border-color: #ef4444 !important;
+        box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.55) !important;
+      }
+
+      body.theme-notebook .countdown-timer,
+      body.theme-notebook .progress-value,
+      body.theme-notebook .cal-num,
+      body.theme-notebook .tp-title {
+        color: #1e3a8a !important;
+      }
+
+      body.theme-notebook .bar-track {
+        background: rgba(56, 189, 248, 0.2) !important;
+      }
+
+      body.theme-notebook .bar-fill {
+        background: #2563eb !important;
+      }
+
+      body.theme-notebook .bar-fill.break-fill {
+        background: #ef4444 !important;
+      }
+
+      body.theme-notebook .class-badge {
+        background: #1d4ed8 !important;
+        box-shadow: none !important;
+      }
+
+      body.theme-notebook .seg-btn {
+        color: #334155 !important;
+      }
+
+      body.theme-notebook .seg-btn.active {
+        background: #dbeafe !important;
+        color: #1e3a8a !important;
+        box-shadow: none !important;
+      }
+
+      body.theme-notebook .icon-btn,
+      body.theme-notebook .edit-hw-btn {
+        background: #eff6ff !important;
+        border-color: rgba(59, 130, 246, 0.45) !important;
+        color: #1d4ed8 !important;
+      }
+
+      body.theme-notebook .room-pill,
+      body.theme-notebook .room-tag,
+      body.theme-notebook .lesson-short {
+        background: rgba(219, 234, 254, 0.85) !important;
+        border-color: rgba(59, 130, 246, 0.38) !important;
+        color: #1e40af !important;
+      }
+
+      body.theme-notebook .lesson-num {
+        background: #dbeafe !important;
+        color: #1d4ed8 !important;
+      }
+
+      body.theme-notebook .lesson-card.current .lesson-num {
+        background: #ef4444 !important;
+        color: #fff !important;
+      }
+
+      body.theme-notebook .status-pill {
+        background: rgba(219, 234, 254, 0.9) !important;
+        border-color: rgba(37, 99, 235, 0.4) !important;
+        color: #1d4ed8 !important;
+      }
+
+      body.theme-notebook .status-pill.break {
+        background: rgba(254, 226, 226, 0.9) !important;
+        border-color: rgba(239, 68, 68, 0.45) !important;
+        color: #b91c1c !important;
+      }
+    `;
+    document.head.appendChild(nbStyle);
+
+    // 3. Добавляем карточку темы в окно выбора тем
+    const nbCard = document.createElement("button");
+    nbCard.type = "button";
+    nbCard.className = "tp-card";
+    nbCard.dataset.theme = "notebook";
+    nbCard.innerHTML = `
+      <div class="tp-top">
+        <div class="tp-name-wrap">
+          <span class="tp-swatch notebook"></span>
+          <div>
+            <div class="tp-title">Тетрадь в клетку</div>
+            <div class="tp-desc">Голубая клетка, красные поля и почерк синей ручкой</div>
+          </div>
+        </div>
+        <div class="tp-badges">
+          <span class="tp-badge active" data-active-for="notebook" style="display:none;">Выбрана</span>
+        </div>
+      </div>
+    `;
+    list.appendChild(nbCard);
+
+    function syncNotebookState(chosen) {
+      const isNb = chosen === "notebook";
+      document.body.classList.toggle("theme-notebook", isNb);
+
+      if (isNb) {
+        document.body.classList.remove("ny-active");
+        const garland = document.getElementById("ny-garland");
+        const snow = document.getElementById("ny-snow");
+        if (garland) garland.style.display = "none";
+        if (snow) snow.style.display = "none";
+      }
+
+      modal.querySelectorAll(".tp-card").forEach((card) => {
+        const key = card.dataset.theme;
+        const selected = key === chosen;
+        card.classList.toggle("selected", selected);
+        const badge = card.querySelector(`[data-active-for="${key}"]`);
+        if (badge) badge.style.display = selected ? "inline-block" : "none";
+      });
+    }
+
+    nbCard.addEventListener("click", () => {
+      localStorage.setItem(STORAGE_KEY, "notebook");
+      syncNotebookState("notebook");
+      if (typeof showToast === "function") {
+        showToast("Включена тема: Тетрадь в клетку");
+      }
+    });
+
+    modal.querySelectorAll('.tp-card[data-theme="base"], .tp-card[data-theme="ny"]').forEach((card) => {
+      card.addEventListener("click", () => {
+        document.body.classList.remove("theme-notebook");
+        const nbBadge = nbCard.querySelector('[data-active-for="notebook"]');
+        nbCard.classList.remove("selected");
+        if (nbBadge) nbBadge.style.display = "none";
+      });
+    });
+
+    document.getElementById("openThemesModal")?.addEventListener("click", () => {
+      if (localStorage.getItem(STORAGE_KEY) === "notebook") {
+        setTimeout(() => syncNotebookState("notebook"), 0);
+      }
+    });
+
+    if (localStorage.getItem(STORAGE_KEY) === "notebook") {
+      syncNotebookState("notebook");
+    }
+  })();
+</script>
+
 </body>
 </html>
