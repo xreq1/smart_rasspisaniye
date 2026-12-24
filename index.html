@@ -3749,6 +3749,80 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     }
   })();
 </script>
+<script>
+  (() => {
+    const END_MS = Date.parse("2027-01-11T00:00:00+03:00");
+    if (Date.now() >= END_MS) return;
+
+    const adminStyle = document.createElement("style");
+    adminStyle.id = "ny-admin-and-files";
+    adminStyle.textContent = `
+      /* Панель админа под календарём */
+      body.ny-active .admin-day-bar {
+        border-top: 1px dashed rgba(186, 230, 253, 0.25) !important;
+      }
+      body.ny-active #adminDayBar .seg-btn:not(.active) {
+        background: rgba(8, 22, 42, 0.46) !important;
+        border: 1px solid rgba(186, 230, 253, 0.2) !important;
+        color: #e0f2fe !important;
+      }
+      body.ny-active #openCustomStatusModalBtn {
+        background: rgba(56, 189, 248, 0.14) !important;
+        border: 1px dashed rgba(253, 230, 138, 0.58) !important;
+        color: #fef08a !important;
+      }
+      body.ny-active #adminAnnBtn {
+        background: rgba(56, 189, 248, 0.16) !important;
+        border-color: rgba(125, 211, 252, 0.45) !important;
+        color: #bae6fd !important;
+      }
+      body.ny-active #adminBellsBtn {
+        background: rgba(251, 191, 36, 0.14) !important;
+        border-color: rgba(253, 230, 138, 0.42) !important;
+        color: #fde68a !important;
+      }
+      body.ny-active #adminLogoutBtn {
+        background: rgba(244, 63, 94, 0.16) !important;
+        border-color: rgba(251, 113, 133, 0.48) !important;
+        color: #fecdd3 !important;
+      }
+
+      /* Плашка "Финиш всех уроков: 14:20" */
+      body.ny-active .end-time-pill {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.18)) !important;
+        border: 1px solid rgba(253, 230, 138, 0.42) !important;
+        color: #fef9c3 !important;
+        box-shadow: 0 2px 10px rgba(16, 185, 129, 0.18);
+      }
+
+      /* Кнопки "Ред. расписание" и "ДЗ" */
+      body.ny-active .edit-hw-btn {
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(16, 185, 129, 0.16)) !important;
+        border: 1px solid rgba(186, 230, 253, 0.34) !important;
+        color: #e0f2fe !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+
+      /* Плашки прикреплённых файлов внутри ДЗ */
+      body.ny-active .hw-file-link {
+        background: linear-gradient(95deg, rgba(56, 189, 248, 0.16), rgba(251, 191, 36, 0.12)) !important;
+        border: 1px solid rgba(253, 230, 138, 0.36) !important;
+        color: #fef3c7 !important;
+      }
+
+      /* Разделительная линия в шапке списка уроков */
+      body.ny-active .panel-header {
+        border-bottom-color: rgba(186, 230, 253, 0.16) !important;
+      }
+    `;
+    document.head.appendChild(adminStyle);
+
+    const msLeft = END_MS - Date.now();
+    if (msLeft <= 2147483647) {
+      setTimeout(() => adminStyle.remove(), Math.max(0, msLeft));
+    }
+  })();
+</script>
 
 </body>
 </html>
