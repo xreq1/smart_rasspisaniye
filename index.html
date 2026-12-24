@@ -4327,6 +4327,20 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     document.head.appendChild(s);
   })();
 </script>
+<script>
+  (() => {
+    const el = document.getElementById("nyExpireCountdown");
+    if (!el) return;
 
+    const reformat = () => {
+      const fixed = el.textContent.replace(/^(\d+)д\s+/, "$1:");
+      if (fixed !== el.textContent) el.textContent = fixed;
+    };
+
+    new MutationObserver(reformat).observe(el, { childList: true, characterData: true, subtree: true });
+    reformat();
+  })();
+</script>
+  
 </body>
 </html>
