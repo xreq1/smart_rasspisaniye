@@ -3823,6 +3823,207 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     }
   })();
 </script>
+<script>
+  (() => {
+    const END_MS = Date.parse("2027-01-11T00:00:00+03:00");
+    if (Date.now() >= END_MS) return;
+
+    const schedRedesign = document.createElement("style");
+    schedRedesign.id = "ny-schedule-overhaul";
+    schedRedesign.textContent = `
+      /* Контейнер дня: вертикальная линия-таймлайн слева */
+      body.ny-active .schedule-panel {
+        padding: 16px 14px !important;
+        border-radius: 22px !important;
+      }
+
+      body.ny-active .panel-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+        padding-bottom: 12px !important;
+        margin-bottom: 14px !important;
+        border-bottom: 1px solid rgba(253, 230, 138, 0.22) !important;
+      }
+
+      body.ny-active #selectedDayTitle {
+        font-size: 1.08rem !important;
+        letter-spacing: -0.01em;
+        color: #fef9c3 !important;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+      }
+
+      body.ny-active .lessons-list {
+        position: relative;
+        gap: 12px !important;
+        padding-left: 14px;
+      }
+
+      body.ny-active .lessons-list::before {
+        content: "";
+        position: absolute;
+        left: 3px;
+        top: 10px;
+        bottom: 10px;
+        width: 2px;
+        border-radius: 99px;
+        background: linear-gradient(180deg, #34d399, #38bdf8 50%, #fde68a);
+        opacity: 0.55;
+      }
+
+      /* Полная перестройка карточки урока в сетку без узкой левой колонки */
+      body.ny-active .lesson-card {
+        position: relative;
+        display: grid !important;
+        grid-template-columns: auto 1fr auto !important;
+        grid-template-areas:
+          "num time room"
+          "title title title"
+          "hw hw hw"
+          "actions actions floor" !important;
+        align-items: center !important;
+        gap: 8px 10px !important;
+        padding: 12px 13px !important;
+        border-radius: 16px !important;
+        background: linear-gradient(145deg, rgba(12, 29, 54, 0.52), rgba(7, 18, 35, 0.62)) !important;
+        border: 1px solid rgba(186, 230, 253, 0.22) !important;
+        box-shadow: 0 6px 20px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+      }
+
+      /* Светящаяся точка на линии таймлайна */
+      body.ny-active .lesson-card::before {
+        content: "";
+        position: absolute;
+        left: -15px;
+        top: 22px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #38bdf8;
+        box-shadow: 0 0 10px #38bdf8;
+      }
+
+      body.ny-active .lesson-card.current::before {
+        background: #fde047;
+        box-shadow: 0 0 12px #fde047;
+      }
+
+      /* Раскрываем внутренние обёртки, чтобы расставить элементы по grid-areas */
+      body.ny-active .lesson-left,
+      body.ny-active .lesson-details,
+      body.ny-active .lesson-right {
+        display: contents !important;
+      }
+
+      /* Верхняя строка: бейдж номера + время + кабинет */
+      body.ny-active .lesson-num {
+        grid-area: num;
+        width: auto !important;
+        min-width: 28px !important;
+        height: 24px !important;
+        padding: 0 8px !important;
+        border-radius: 999px !important;
+        font-size: 0.76rem !important;
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(16, 185, 129, 0.22)) !important;
+        border: 1px solid rgba(186, 230, 253, 0.38) !important;
+        color: #fef9c3 !important;
+      }
+
+      body.ny-active .lesson-time-row {
+        grid-area: time;
+        margin-top: 0 !important;
+        font-size: 0.76rem !important;
+        color: #bae6fd !important;
+      }
+
+      body.ny-active .break-chip {
+        color: rgba(203, 213, 225, 0.72) !important;
+      }
+
+      body.ny-active .room-pill {
+        grid-area: room;
+        justify-self: end;
+        border-radius: 999px !important;
+        padding: 3px 10px !important;
+        font-size: 0.73rem !important;
+        background: rgba(253, 230, 138, 0.14) !important;
+        border: 1px solid rgba(253, 230, 138, 0.42) !important;
+        color: #fef08a !important;
+      }
+
+      /* Вторая строка: крупное название предмета на всю ширину карточки */
+      body.ny-active .lesson-name-row {
+        grid-area: title;
+        justify-content: space-between;
+        padding-top: 2px;
+      }
+
+      body.ny-active .lesson-name {
+        font-size: 1.02rem !important;
+        font-weight: 800 !important;
+        color: #f8fafc !important;
+        letter-spacing: -0.01em;
+      }
+
+      /* Третья строка: карточка ДЗ на всю ширину с золотым акцентом слева */
+      body.ny-active .hw-box {
+        grid-area: hw;
+        margin-top: 2px !important;
+        padding: 10px 12px !important;
+        border-radius: 12px !important;
+        background: rgba(4, 15, 30, 0.56) !important;
+        border: 1px solid rgba(186, 230, 253, 0.18) !important;
+        border-left: 3px solid #fde047 !important;
+        font-size: 0.84rem !important;
+        line-height: 1.42 !important;
+        color: #f1f5f9 !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      }
+
+      body.ny-active .hw-files {
+        margin-top: 8px !important;
+        padding-top: 7px;
+        border-top: 1px dashed rgba(186, 230, 253, 0.2);
+      }
+
+      body.ny-active .hw-file-link {
+        padding: 6px 10px !important;
+        border-radius: 9px !important;
+        font-size: 0.75rem !important;
+        background: linear-gradient(95deg, rgba(56, 189, 248, 0.18), rgba(253, 224, 71, 0.12)) !important;
+        border: 1px solid rgba(253, 230, 138, 0.36) !important;
+        color: #fef3c7 !important;
+      }
+
+      /* Нижняя строка: кнопка редактирования ДЗ и этаж */
+      body.ny-active .edit-hw-btn {
+        grid-area: actions;
+        justify-self: start;
+        margin-top: 2px !important;
+        border-radius: 999px !important;
+        padding: 4px 11px !important;
+      }
+
+      body.ny-active .floor-hint {
+        grid-area: floor;
+        justify-self: end;
+        align-self: center;
+        font-size: 0.7rem !important;
+        color: rgba(186, 230, 253, 0.7) !important;
+      }
+    `;
+    document.head.appendChild(schedRedesign);
+
+    const msLeft = END_MS - Date.now();
+    if (msLeft <= 2147483647) {
+      setTimeout(() => schedRedesign.remove(), Math.max(0, msLeft));
+    }
+  })();
+</script>
 
 </body>
 </html>
