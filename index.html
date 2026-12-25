@@ -4729,20 +4729,28 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
 </script>
 <script>
   (() => {
-    const FB_URL = "https://ВСТАВЬ_ХОСТ_FIREBASE/school9g";
+    const FB_URL =
+      "https://" +
+      "smart-rasspisaniye-default-rtdb.europe-west1.firebasedatabase.app" +
+      "/school9g";
     const SNAP_KEY = "gym2_9g_ann_hw_snap_v1";
 
     async function pushNotif(title, body) {
       if (!("Notification" in window) || Notification.permission !== "granted") return;
       const opts = { body, icon: "./icon.jpg", badge: "./icon.jpg" };
       try {
-        const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : null;
+        const reg =
+          "serviceWorker" in navigator
+            ? await navigator.serviceWorker.getRegistration()
+            : null;
         if (reg && reg.showNotification) {
           await reg.showNotification(title, opts);
           return;
         }
       } catch (e) {}
-      try { new Notification(title, opts); } catch (e) {}
+      try {
+        new Notification(title, opts);
+      } catch (e) {}
     }
 
     function pickAnnMap(raw) {
@@ -4763,9 +4771,10 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
         if (!dayObj || typeof dayObj !== "object") continue;
         for (const [subj, val] of Object.entries(dayObj)) {
           if (subj.startsWith("_") || !val) continue;
-          const text = typeof val === "string"
-            ? val.trim()
-            : String(val.text || val.hw || (val.files ? "Прикреплён файл" : "")).trim();
+          const text =
+            typeof val === "string"
+              ? val.trim()
+              : String(val.text || val.hw || (val.files ? "Прикреплён файл" : "")).trim();
           if (!text) continue;
           out[`${dateStr}|${subj}`] = text.slice(0, 110);
         }
@@ -4792,22 +4801,29 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
         if (!prev) return;
 
         for (const [id, label] of Object.entries(next.ann)) {
-          if (!(id in (prev.ann || {}))) {
+          if (prev.ann?.[id] !== label) {
             await pushNotif("9Г • Новый анонс", label);
           }
         }
 
         for (const [key, text] of Object.entries(next.hw)) {
-          if (!(key in (prev.hw || {}))) {
+          if (prev.hw?.[key] !== text) {
             const [dateStr, subj] = key.split("|");
-            await pushNotif(`9Г • Новое ДЗ (${dateStr})`, `${subj}: ${text}`);
+            await pushNotif(`9Г • ДЗ (${dateStr})`, `${subj}: ${text}`);
           }
         }
       } catch (e) {}
     }
 
-    setTimeout(checkAnnAndHw, 3000);
-    setInterval(checkAnnAndHw, 45000);
+    // Мгновенная проверка сразу после сохранения ДЗ или анонса
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("#saveHwBtn, #saveAnnBtn")) {
+        setTimeout(checkAnnAndHw, 1500);
+      }
+    });
+
+    setTimeout(checkAnnAndHw, 2000);
+    setInterval(checkAnnAndHw, 30000);
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") checkAnnAndHw();
     });
