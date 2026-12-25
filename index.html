@@ -4537,6 +4537,196 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     }
   })();
 </script>
+<script>
+  (() => {
+    const controls = document.querySelector(".header-controls");
+    if (!controls || document.getElementById("openNotifModal")) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "openNotifModal";
+    btn.className = "icon-btn";
+    btn.title = "Уведомления";
+    btn.textContent = "🔔";
+    controls.appendChild(btn);
+
+    const style = document.createElement("style");
+    style.id = "notif-menu-style";
+    style.textContent = `
+      .nf-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        background: rgba(15, 23, 42, 0.55);
+        color: #e2e8f0;
+      }
+      .nf-status.granted {
+        border-color: rgba(52, 211, 153, 0.5);
+        background: rgba(16, 185, 129, 0.16);
+        color: #6ee7b7;
+      }
+      .nf-status.denied {
+        border-color: rgba(251, 113, 133, 0.5);
+        background: rgba(244, 63, 94, 0.16);
+        color: #fda4af;
+      }
+      .nf-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .nf-btn {
+        width: 100%;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(56, 189, 248, 0.45);
+        background: linear-gradient(135deg, #0284c7, #10b981);
+        color: #f8fafc;
+        font-family: inherit;
+        font-size: 0.88rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .nf-btn.secondary {
+        background: rgba(15, 23, 42, 0.65);
+        border-color: rgba(148, 163, 184, 0.28);
+        color: #cbd5e1;
+        font-weight: 600;
+      }
+      .nf-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .nf-hint {
+        margin-top: 10px;
+        font-size: 0.74rem;
+        line-height: 1.4;
+        color: var(--text-secondary);
+      }
+    `;
+    document.head.appendChild(style);
+
+    const modal = document.createElement("div");
+    modal.className = "modal-backdrop";
+    modal.id = "notifModal";
+    modal.innerHTML = `
+      <div class="modal" style="max-width: 400px;">
+        <div class="modal-header">
+          <h2>🔔 Уведомления</h2>
+          <button type="button" class="close-btn" id="closeNotifModal">&times;</button>
+        </div>
+        <div class="nf-status" id="nfStatusBadge">Проверка...</div>
+        <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.42;">
+          Разреши показ уведомлений на этом устройстве, чтобы получать оповещения о новых анонсах, заменах в расписании и ДЗ.
+        </p>
+        <div class="nf-actions">
+          <button type="button" class="nf-btn" id="nfAllowBtn">Разрешить уведомления</button>
+          <button type="button" class="nf-btn secondary" id="nfTestBtn">Отправить тестовое уведомление</button>
+        </div>
+        <div class="nf-hint" id="nfExtraHint"></div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const supported = "Notification" in window;
+
+    async function sendLocalNotif(title, body) {
+      if (!supported || Notification.permission !== "granted") return false;
+      const opts = { body, icon: "./icon.jpg", badge: "./icon.jpg" };
+      try {
+        const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : null;
+        if (reg && reg.showNotification) {
+          await reg.showNotification(title, opts);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        new Notification(title, opts);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function syncNotifUI() {
+      const badge = document.getElementById("nfStatusBadge");
+      const allowBtn = document.getElementById("nfAllowBtn");
+      const testBtn = document.getElementById("nfTestBtn");
+      const hint = document.getElementById("nfExtraHint");
+      if (!badge || !allowBtn || !testBtn || !hint) return;
+
+      badge.className = "nf-status";
+      if (!supported) {
+        badge.textContent = "Не поддерживается в этом браузере";
+        badge.classList.add("denied");
+        allowBtn.disabled = true;
+        testBtn.disabled = true;
+        hint.textContent = "На Android открой сайт в Chrome или установи приложение на главный экран.";
+        return;
+      }
+
+      const perm = Notification.permission;
+      if (perm === "granted") {
+        badge.textContent = "Уведомления разрешены";
+        badge.classList.add("granted");
+        allowBtn.disabled = true;
+        allowBtn.textContent = "Разрешение уже выдано";
+        testBtn.disabled = false;
+        hint.textContent = "";
+      } else if (perm === "denied") {
+        badge.textContent = "Заблокированы в браузере";
+        badge.classList.add("denied");
+        allowBtn.disabled = true;
+        allowBtn.textContent = "Заблокировано";
+        testBtn.disabled = true;
+        hint.textContent = "Нажми значок замочка/настроек слева от адреса сайта → «Разрешения» → «Уведомления» → «Разрешить».";
+      } else {
+        badge.textContent = "Ещё не включены";
+        allowBtn.disabled = false;
+        allowBtn.textContent = "Разрешить уведомления";
+        testBtn.disabled = true;
+        hint.textContent = "После нажатия появится стандартное окно браузера с выбором «Разрешить».";
+      }
+    }
+
+    document.getElementById("nfAllowBtn")?.addEventListener("click", async () => {
+      if (!supported) return;
+      try {
+        const res = await Notification.requestPermission();
+        syncNotifUI();
+        if (res === "granted") {
+          await sendLocalNotif("9Г • Уведомления включены", "Теперь оповещения будут приходить сюда.");
+          if (typeof showToast === "function") showToast("Уведомления включены");
+        }
+      } catch (e) {}
+    });
+
+    document.getElementById("nfTestBtn")?.addEventListener("click", async () => {
+      const ok = await sendLocalNotif("9Г • Тест", "Уведомления работают исправно.");
+      if (ok && typeof showToast === "function") showToast("Тестовое уведомление отправлено");
+    });
+
+    btn.addEventListener("click", () => {
+      syncNotifUI();
+      modal.classList.add("open");
+    });
+
+    const close = () => modal.classList.remove("open");
+    document.getElementById("closeNotifModal")?.addEventListener("click", close);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) close();
+    });
+
+    syncNotifUI();
+  })();
+</script>
 
 </body>
 </html>
