@@ -1,0 +1,109 @@
+name: Watch Chuvashia alerts
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check pg21 and update Firebase
+        env:
+          FB_ROOT: https://firebasedatabase.app
+        run: |
+          node - <<'EOF'
+          const FB = process.env.FB_ROOT;
+
+          function mskToday() {
+            const d = new Date(Date.now() + 3 * 3600 * 1000);
+            return d.toISOString().slice(0, 10);
+          }
+
+          async function run() {
+            const res = await fetch("https://pg21.ru/news", {
+              headers: { "User-Agent": "Mozilla/5.0" }
+            });
+            if (!res.ok) return;
+            const html = await res.text();
+
+            // Вытаскиваем ссылки на свежие новости вида /news/133960
+            const ids = [...new Set([...html.matchAll(/\/news\/(\d{5,7})/g)].map(m => m[1]))].slice(0, 8);
+            if (!ids.length) return;
+
+            const lastRes = await fetch(`${FB}/meta/lastAlertId.json`);
+            const lastId = lastRes.ok ? await lastRes.json() : null;
+
+            for (const id of ids) {
+              if (String(lastId) === id) break;
+
+              const artRes = await fetch(`https://pg21.ru{id}`, {
+                headers: { "User-Agent": "Mozilla/5.0" }
+              });
+              if (!artRes.ok) continue;
+              const text = (await artRes.text())
+                .replace(/<script[\s\S]*?<\/script>/gi, " ")
+                .replace(/<style[\s\S]*?<\/style>/gi, " ")
+                .replace(/<[^>]+>/g, " ")
+                .replace(/\s+/g, " ")
+                .toLowerCase();
+
+              const isLocal = text.includes("чуваш") || text.includes("чебоксар");
+              const isMissile = text.includes("ракетная опасность") || text.includes("ракетной опасности");
+              const isAllClear = text.includes("отбой ракетной") || text.includes("ракетная опасность отменена") || text.includes("опасность отменили");
+
+              if (!isLocal || !isMissile || isAllClear) continue;
+
+              const hasCancel = text.includes("отменили занятия") || text.includes("отмена занятий");
+              const hasDistant = text.includes("дистанцион") || text.includes("на дистант");
+              const dateKey = mskToday();
+
+              if (hasCancel) {
+                await fetch(`${FB}/days/${dateKey}.json`, {
+                  method: "PUT",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    label: "Ракетная опасность",
+                    color: "#ef4444",
+                    cancellessons: true
+                  })
+                });
+              } else if (hasDistant) {
+                await fetch(`${FB}/days/${dateKey}.json`, {
+                  method: "PUT",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify("distant")
+                });
+              }
+
+              const annId = `alert_${id}`;
+              const expireIso = `${dateKey}T23:59`;
+              const modeNote = hasCancel
+                ? "Занятия отменены."
+                : hasDistant
+                ? "Школы переведены на дистанционный режим."
+                : "Следите за сообщениями школы и МЧС.";
+
+              await fetch(`${FB}/announcements/${annId}.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  title: "Ракетная опасность в Чувашии",
+                  text: `${modeNote} Источник: pg21.ru/news/${id}`,
+                  until: expireIso,
+                  createdAt: Date.now()
+                })
+              });
+
+              await fetch(`${FB}/meta/lastAlertId.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(id)
+              });
+              break;
+            }
+          }
+
+          run();
+          EOF
