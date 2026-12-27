@@ -32,6 +32,10 @@ self.addEventListener('activate', (event) => {
 
 // 3. Обработка запросов: Firebase всегда из сети, интерфейс — сеть с запасом из кэша
 self.addEventListener('fetch', (event) => {
+  self.addEventListener("fetch", (event) => {
+  if (event.request.url.includes("firebasedatabase.app")) return;
+  // дальше остаётся твой старый код без изменений
+});
   const url = event.request.url;
 
   // Не кэшируем запросы к базе Firebase и хранилищу фото ДЗ
