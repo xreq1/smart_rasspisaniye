@@ -4891,6 +4891,81 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     });
   })();
 </script>
+<script>
+  (() => {
+    const KEY = "gym2_9g_theme_v1";
+    const EXTRA_THEMES = [
+      { id: "slate", title: "Сланцевая", desc: "Спокойный серо-голубой фон и холодный синий акцент", swatch: "linear-gradient(135deg,#0b111a 15%,#334155 55%,#60a5fa 100%)" },
+      { id: "copper", title: "Медная", desc: "Тёмная бронза и тёплый медно-золотой акцент", swatch: "linear-gradient(135deg,#160c07 15%,#b45309 58%,#fbbf24 100%)" }
+    ];
 
+    const modal = document.getElementById("themesModal");
+    const list = modal?.querySelector(".tp-list");
+    if (!modal || !list) return;
+
+    function syncBadges(activeId) {
+      modal.querySelectorAll(".tp-card").forEach((c) => {
+        const id = c.dataset.theme;
+        const on = id === activeId;
+        c.classList.toggle("selected", on);
+        const badge = c.querySelector(`[data-active-for="${id}"]`);
+        if (badge) badge.style.display = on ? "inline-block" : "none";
+      });
+    }
+
+    function setCustomTheme(id) {
+      const isExtra = EXTRA_THEMES.some((t) => t.id === id);
+      if (isExtra) {
+        document.body.dataset.customTheme = id;
+        document.body.classList.remove("ny-active");
+        document.getElementById("ny-garland")?.style.setProperty("display", "none");
+        document.getElementById("ny-snow")?.style.setProperty("display", "none");
+      } else {
+        delete document.body.dataset.customTheme;
+      }
+      localStorage.setItem(KEY, id);
+      syncBadges(id);
+    }
+
+    for (const t of EXTRA_THEMES) {
+      if (list.querySelector(`[data-theme="${t.id}"]`)) continue;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tp-card";
+      btn.dataset.theme = t.id;
+      btn.innerHTML = `
+        <div class="tp-top">
+          <div class="tp-name-wrap">
+            <span class="tp-swatch" style="background:${t.swatch}"></span>
+            <div>
+              <div class="tp-title">${t.title}</div>
+              <div class="tp-desc">${t.desc}</div>
+            </div>
+          </div>
+          <div class="tp-badges">
+            <span class="tp-badge active" data-active-for="${t.id}" style="display:none;">Выбрана</span>
+          </div>
+        </div>
+      `;
+      list.appendChild(btn);
+    }
+
+    list.addEventListener("click", (e) => {
+      const card = e.target.closest(".tp-card");
+      if (!card || card.disabled) return;
+      const id = card.dataset.theme;
+      if (EXTRA_THEMES.some((t) => t.id === id)) {
+        setCustomTheme(id);
+        const found = EXTRA_THEMES.find((t) => t.id === id);
+        if (typeof showToast === "function" && found) showToast(`Включена тема: ${found.title}`);
+      } else {
+        delete document.body.dataset.customTheme;
+      }
+    });
+
+    const saved = localStorage.getItem(KEY);
+    if (EXTRA_THEMES.some((t) => t.id === saved)) setCustomTheme(saved);
+  })();
+</script>
 </body>
 </html>
