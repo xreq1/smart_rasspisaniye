@@ -3243,7 +3243,11 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
 </script>
 <script>
   (() => {
-    const FB_ROOT = "https://firebasedatabase.app";
+    const FB_ROOT = "https://" +
+  "smart-rasspisaniye-default-rtdb" +
+  ".europe-west1." +
+  "firebasedatabase.app" +
+  "/school9g";
     const CACHE_KEY = "gym2_9g_cloud_cache_v1";
 
     async function loadFullTree() {
