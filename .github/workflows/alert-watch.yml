@@ -10,11 +10,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check pg21 and update Firebase
-        env:
-          FB_ROOT: https://firebasedatabase.app
         run: |
           node - <<'EOF'
-          const FB = process.env.FB_ROOT;
+          const FB =
+            "https://" +
+            "smart-rasspisaniye-default-rtdb" +
+            ".europe-west1." +
+            "firebasedatabase.app" +
+            "/school9g";
+          const SITE = "https://" + "pg21.ru";
 
           function mskToday() {
             const d = new Date(Date.now() + 3 * 3600 * 1000);
@@ -22,14 +26,13 @@ jobs:
           }
 
           async function run() {
-            const res = await fetch("https://pg21.ru/news", {
+            const res = await fetch(SITE + "/news", {
               headers: { "User-Agent": "Mozilla/5.0" }
             });
             if (!res.ok) return;
             const html = await res.text();
 
-            // Вытаскиваем ссылки на свежие новости вида /news/133960
-            const ids = [...new Set([...html.matchAll(/\/news\/(\d{5,7})/g)].map(m => m[1]))].slice(0, 8);
+            const ids = [...new Set([...html.matchAll(/\/news\/(\d{5,7})/g)].map((m) => m[1]))].slice(0, 8);
             if (!ids.length) return;
 
             const lastRes = await fetch(`${FB}/meta/lastAlertId.json`);
@@ -38,10 +41,11 @@ jobs:
             for (const id of ids) {
               if (String(lastId) === id) break;
 
-              const artRes = await fetch(`https://pg21.ru{id}`, {
+              const artRes = await fetch(SITE + "/news/" + id, {
                 headers: { "User-Agent": "Mozilla/5.0" }
               });
               if (!artRes.ok) continue;
+
               const text = (await artRes.text())
                 .replace(/<script[\s\S]*?<\/script>/gi, " ")
                 .replace(/<style[\s\S]*?<\/style>/gi, " ")
@@ -51,7 +55,10 @@ jobs:
 
               const isLocal = text.includes("чуваш") || text.includes("чебоксар");
               const isMissile = text.includes("ракетная опасность") || text.includes("ракетной опасности");
-              const isAllClear = text.includes("отбой ракетной") || text.includes("ракетная опасность отменена") || text.includes("опасность отменили");
+              const isAllClear =
+                text.includes("отбой ракетной") ||
+                text.includes("ракетная опасность отменена") ||
+                text.includes("опасность отменили");
 
               if (!isLocal || !isMissile || isAllClear) continue;
 
@@ -78,7 +85,6 @@ jobs:
               }
 
               const annId = `alert_${id}`;
-              const expireIso = `${dateKey}T23:59`;
               const modeNote = hasCancel
                 ? "Занятия отменены."
                 : hasDistant
@@ -91,7 +97,7 @@ jobs:
                 body: JSON.stringify({
                   title: "Ракетная опасность в Чувашии",
                   text: `${modeNote} Источник: pg21.ru/news/${id}`,
-                  until: expireIso,
+                  until: `${dateKey}T23:59`,
                   createdAt: Date.now()
                 })
               });
