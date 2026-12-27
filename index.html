@@ -1244,74 +1244,63 @@ body[data-custom-theme] :is(.countdown-box, .progress-block, .segmented-control,
   background: var(--t-surface-dim);
   border-color: var(--t-border);
 }
-body[data-custom-theme] :is(.lesson-card, .cal-cell:not(.empty), .icon-btn, .edit-hw-btn) {
+body[data-custom-theme] :is(.lesson-card, .cal-cell:not(.empty), .icon-btn, .edit-hw-btn, .seg-btn) {
   background: var(--t-item);
   border-color: var(--t-border);
+  color: var(--t-text);
 }
-body[data-custom-theme] .bar-fill { background: var(--t-bar); }
-body[data-custom-theme] .bar-fill.break-fill { background: var(--t-bar-break); }
-body[data-custom-theme] .hw-box { border-left: 3px solid var(--t-accent); }
-body[data-custom-theme] .countdown-timer { color: var(--t-accent-soft); font-variant-numeric: tabular-nums; }
-body[data-custom-theme] :is(.room-pill, .room-tag, .lesson-short, .status-pill) {
-body[data-custom-theme] .class-badge {
+body[data-custom-theme] :is(
+  .class-badge,
+  .seg-btn.active,
+  .end-time-pill,
+  .room-pill,
+  .room-tag,
+  .lesson-short,
+  .status-pill,
+  .lesson-num,
+  .hw-file-link,
+  #openCustomStatusModalBtn,
+  #adminAnnBtn,
+  #adminBellsBtn,
+  #adminLogoutBtn
+) {
   background: var(--t-pill-bg);
   border: 1px solid var(--t-border);
   color: var(--t-accent-soft);
   box-shadow: none;
 }
-body[data-custom-theme] .seg-btn.active {
+body[data-custom-theme] :is(.lesson-card.current, .cal-cell.selected, .tp-card.selected) {
   background: var(--t-pill-bg);
-  border: 1px solid var(--t-border);
-  color: var(--t-accent-soft);
-  box-shadow: none;
+  border-color: var(--t-accent);
+  box-shadow: inset 0 0 0 1px var(--t-border);
 }
-body[data-custom-theme] .end-time-pill {
-  background: var(--t-pill-bg);
-  border: 1px solid var(--t-border);
-  color: var(--t-accent-soft);
+body[data-custom-theme] .cal-cell.today {
+  border-color: var(--t-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--t-accent);
 }
-body[data-custom-theme] .legend-code {
+body[data-custom-theme] .cal-hw-dot {
+  background: var(--t-accent);
+}
+body[data-custom-theme] :is(.legend-code, .ann-item-title, .ann-item-time, .countdown-timer) {
   color: var(--t-accent-soft);
+  font-variant-numeric: tabular-nums;
+}
+body[data-custom-theme] .hw-box {
+  border-left: 3px solid var(--t-accent);
+}
+body[data-custom-theme] :is(.panel-header, .admin-day-bar) {
+  border-color: var(--t-border);
 }
 body[data-custom-theme] .hero-card::before {
   background: var(--t-bar);
   height: 2px;
 }
-  background: var(--t-pill-bg);
-  border-color: var(--t-border);
-  color: var(--t-accent-soft);
+body[data-custom-theme] .bar-fill {
+  background: var(--t-bar);
 }
-
-body[data-custom-theme="slate"] {
-  --t-bg: #0b111a;
-  --t-bg-img: radial-gradient(circle at 15% 0%, rgba(96, 165, 250, 0.12), transparent 42%);
-  --t-surface: #111927;
-  --t-surface-dim: #0d1522;
-  --t-item: #141e2e;
-  --t-border: rgba(148, 163, 184, 0.2);
-  --t-text: #e2e8f0;
-  --t-accent: #60a5fa;
-  --t-accent-soft: #bfdbfe;
-  --t-pill-bg: rgba(96, 165, 250, 0.14);
-  --t-bar: linear-gradient(90deg, #475569, #60a5fa, #bae6fd);
-  --t-bar-break: linear-gradient(90deg, #64748b, #94a3b8, #e2e8f0);
+body[data-custom-theme] .bar-fill.break-fill {
+  background: var(--t-bar-break);
 }
-
-body[data-custom-theme="copper"] {
-  --t-bg: #100a07;
-  --t-bg-img: radial-gradient(circle at 14% 6%, rgba(217, 119, 6, 0.16), transparent 40%);
-  --t-surface: #17100c;
-  --t-surface-dim: #120c08;
-  --t-item: #1b120d;
-  --t-border: rgba(217, 119, 6, 0.26);
-  --t-text: #f5ebe0;
-  --t-accent: #d97706;
-  --t-accent-soft: #fde68a;
-  --t-pill-bg: rgba(217, 119, 6, 0.16);
-  --t-bar: linear-gradient(90deg, #9a3412, #d97706, #fcd34d);
-  --t-bar-break: linear-gradient(90deg, #b45309, #f59e0b, #fef3c7);
-}
-
 
   </style>
   <link rel="manifest" href="./manifest.json">
