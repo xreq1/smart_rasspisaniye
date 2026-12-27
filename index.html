@@ -1231,23 +1231,25 @@
       color: #fecaca !important;
     }
     body[data-custom-theme] {
-  background-color: var(--t-bg);
-  background-image: var(--t-bg-img);
-  color: var(--t-text);
+  background-color: var(--t-bg) !important;
+  background-image: var(--t-bg-img) !important;
+  color: var(--t-text) !important;
 }
 body[data-custom-theme] :is(.header, .hero-card, .cal-panel, .schedule-panel, .info-card, #pwa-install-card, .ann-banner, .modal) {
-  background: var(--t-surface);
-  border: 1px solid var(--t-border);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  background: var(--t-surface) !important;
+  border: 1px solid var(--t-border) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45) !important;
+  color: var(--t-text) !important;
 }
 body[data-custom-theme] :is(.countdown-box, .progress-block, .segmented-control, .ann-item, .legend-item, .tp-card, .hw-box) {
-  background: var(--t-surface-dim);
-  border-color: var(--t-border);
+  background: var(--t-surface-dim) !important;
+  border-color: var(--t-border) !important;
+  color: var(--t-text) !important;
 }
 body[data-custom-theme] :is(.lesson-card, .cal-cell:not(.empty), .icon-btn, .edit-hw-btn, .seg-btn) {
-  background: var(--t-item);
-  border-color: var(--t-border);
-  color: var(--t-text);
+  background: var(--t-item) !important;
+  border-color: var(--t-border) !important;
+  color: var(--t-text) !important;
 }
 body[data-custom-theme] :is(
   .class-badge,
@@ -1264,42 +1266,74 @@ body[data-custom-theme] :is(
   #adminBellsBtn,
   #adminLogoutBtn
 ) {
-  background: var(--t-pill-bg);
-  border: 1px solid var(--t-border);
-  color: var(--t-accent-soft);
-  box-shadow: none;
+  background: var(--t-pill-bg) !important;
+  border: 1px solid var(--t-border) !important;
+  color: var(--t-accent-soft) !important;
+  box-shadow: none !important;
 }
 body[data-custom-theme] :is(.lesson-card.current, .cal-cell.selected, .tp-card.selected) {
-  background: var(--t-pill-bg);
-  border-color: var(--t-accent);
-  box-shadow: inset 0 0 0 1px var(--t-border);
+  background: var(--t-pill-bg) !important;
+  border-color: var(--t-accent) !important;
+  box-shadow: inset 0 0 0 1px var(--t-border) !important;
 }
 body[data-custom-theme] .cal-cell.today {
-  border-color: var(--t-accent-soft);
-  box-shadow: inset 0 0 0 1px var(--t-accent);
+  border-color: var(--t-accent-soft) !important;
+  box-shadow: inset 0 0 0 1px var(--t-accent) !important;
 }
 body[data-custom-theme] .cal-hw-dot {
-  background: var(--t-accent);
+  background: var(--t-accent) !important;
 }
 body[data-custom-theme] :is(.legend-code, .ann-item-title, .ann-item-time, .countdown-timer) {
-  color: var(--t-accent-soft);
+  color: var(--t-accent-soft) !important;
   font-variant-numeric: tabular-nums;
 }
 body[data-custom-theme] .hw-box {
-  border-left: 3px solid var(--t-accent);
+  border-left: 3px solid var(--t-accent) !important;
 }
 body[data-custom-theme] :is(.panel-header, .admin-day-bar) {
-  border-color: var(--t-border);
+  border-color: var(--t-border) !important;
 }
 body[data-custom-theme] .hero-card::before {
-  background: var(--t-bar);
-  height: 2px;
+  background: var(--t-bar) !important;
+  height: 2px !important;
 }
 body[data-custom-theme] .bar-fill {
-  background: var(--t-bar);
+  background: var(--t-bar) !important;
 }
 body[data-custom-theme] .bar-fill.break-fill {
-  background: var(--t-bar-break);
+  background: var(--t-bar-break) !important;
+}
+
+body[data-custom-theme="slate"] {
+  --t-bg: #0b111a;
+  --t-bg-img: radial-gradient(circle at 15% 0%, rgba(96, 165, 250, 0.12), transparent 42%);
+  --t-surface: #111927;
+  --t-surface-dim: #0d1522;
+  --t-item: #141e2e;
+  --t-border: rgba(148, 163, 184, 0.2);
+  --t-text: #e2e8f0;
+  --t-accent: #60a5fa;
+  --t-accent-soft: #bfdbfe;
+  --t-pill-bg: rgba(96, 165, 250, 0.14);
+  --t-bar: linear-gradient(90deg, #475569, #60a5fa, #bae6fd);
+  --t-bar-break: linear-gradient(90deg, #64748b, #94a3b8, #e2e8f0);
+}
+
+body[data-custom-theme="copper"] {
+  --t-bg: #100a07;
+  --t-bg-img:
+    radial-gradient(circle at 14% 6%, rgba(217, 119, 6, 0.22), transparent 42%),
+    radial-gradient(circle at 86% 92%, rgba(154, 52, 18, 0.18), transparent 44%);
+  --t-surface: #17100c;
+  --t-surface-dim: #120c08;
+  --t-item: #1b120d;
+  --t-border: rgba(217, 119, 6, 0.3);
+  --t-text: #f5ebe0;
+  --t-accent: #d97706;
+  --t-accent-soft: #fde68a;
+  --t-pill-bg: rgba(217, 119, 6, 0.18);
+  --t-bar: linear-gradient(90deg, #9a3412, #d97706, #fcd34d);
+  --t-bar-break: linear-gradient(90deg, #b45309, #f59e0b, #fef3c7);
 }
 
   </style>
