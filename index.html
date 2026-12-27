@@ -4674,5 +4674,61 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     apply(localStorage.getItem(KEY));
   })();
 </script>
+<script>
+  (() => {
+    const NY_END = Date.parse("2027-01-11T00:00:00+03:00");
+
+    const s = document.createElement("style");
+    s.textContent = `
+      body[data-t] :is(button, .icon-btn, .seg-btn, .edit-hw-btn, .close-btn, .admin-day-bar button, #adminDayBar button) {
+        background: var(--pill) !important;
+        border: 1px solid var(--bd) !important;
+        color: var(--ac) !important;
+        box-shadow: none !important;
+      }
+      body[data-t] #pwa-install-card,
+      body[data-t] #pwa-install-card :is(div, p, span, b, strong, small, h1, h2, h3) {
+        color: var(--fg) !important;
+      }
+      .tp-ny-timer {
+        display: block;
+        margin-top: 3px;
+        font-family: 'JetBrains Mono', monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #ef4444;
+      }
+    `;
+    document.head.appendChild(s);
+
+    const nyCard = document.querySelector('#themesModal .tp-card[data-id="ny"]');
+    const textWrap = nyCard?.querySelector("div");
+    if (textWrap && !document.getElementById("nyCardTimer")) {
+      const timerEl = document.createElement("span");
+      timerEl.className = "tp-ny-timer";
+      timerEl.id = "nyCardTimer";
+      textWrap.appendChild(timerEl);
+    }
+
+    const pad = (n) => String(n).padStart(2, "0");
+    const tick = () => {
+      const el = document.getElementById("nyCardTimer");
+      if (!el) return;
+      const ms = NY_END - Date.now();
+      if (ms <= 0) {
+        el.textContent = "недоступна";
+        return;
+      }
+      const sec = Math.floor(ms / 1000);
+      const d = Math.floor(sec / 86400);
+      el.textContent = `${d}:${pad(Math.floor((sec % 86400) / 3600))}:${pad(Math.floor((sec % 3600) / 60))}:${pad(sec % 60)}`;
+    };
+
+    tick();
+    setInterval(tick, 1000);
+  })();
+</script>
+
 </body>
 </html>
