@@ -4797,6 +4797,122 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     document.head.appendChild(clean);
   })();
 </script>
+<script>
+  (() => {
+    document.getElementById("final-theme-override")?.remove();
+
+    const s = document.createElement("style");
+    s.id = "final-theme-override";
+    s.textContent = `
+      html body[data-t="copper"] {
+        --bg: #160d08 !important;
+        --bg-img: radial-gradient(circle at 15% 5%, rgba(217, 119, 6, 0.24), transparent 46%),
+                  radial-gradient(circle at 85% 95%, rgba(154, 52, 18, 0.2), transparent 46%);
+        --card: #1f140e !important;
+        --box: #160e0a !important;
+        --bd: rgba(217, 119, 6, 0.3) !important;
+        --fg: #f5ebe0 !important;
+        --pill: rgba(217, 119, 6, 0.2) !important;
+        --ac: #fde68a !important;
+        --bar: linear-gradient(90deg, #9a3412, #d97706, #fcd34d) !important;
+      }
+
+      html body[data-t="slate"] {
+        --bg: #0d1522 !important;
+        --bg-img: radial-gradient(circle at 15% 5%, rgba(96, 165, 250, 0.18), transparent 46%),
+                  radial-gradient(circle at 85% 95%, rgba(71, 85, 105, 0.22), transparent 46%);
+        --card: #131e30 !important;
+        --box: #0e1726 !important;
+        --bd: rgba(148, 163, 184, 0.26) !important;
+        --fg: #e2e8f0 !important;
+        --pill: rgba(96, 165, 250, 0.18) !important;
+        --ac: #93c5fd !important;
+        --bar: linear-gradient(90deg, #475569, #60a5fa, #bae6fd) !important;
+      }
+
+      html body[data-t] {
+        background-color: var(--bg) !important;
+        background-image: var(--bg-img) !important;
+        color: var(--fg) !important;
+      }
+
+      html body[data-t] :is(.header, .hero-card, .cal-panel, .schedule-panel, .info-card, .ann-banner, #pwa-install-card) {
+        background: var(--card) !important;
+        border: 1px solid var(--bd) !important;
+        color: var(--fg) !important;
+      }
+
+      html body[data-t] :is(.countdown-box, .progress-block, .ann-item, .legend-item, .hw-box, .lesson-card, .cal-cell:not(.empty)) {
+        background: var(--box) !important;
+        border-color: var(--bd) !important;
+        color: var(--fg) !important;
+      }
+
+      html body[data-t] .segmented-control {
+        background: var(--box) !important;
+        border: 1px solid var(--bd) !important;
+        padding: 3px !important;
+      }
+
+      html body[data-t] .segmented-control > button:not(.active) {
+        background: transparent !important;
+        border: 1px solid transparent !important;
+        color: var(--fg) !important;
+        opacity: 0.68 !important;
+        box-shadow: none !important;
+      }
+
+      html body[data-t] .segmented-control > button.active {
+        background: var(--pill) !important;
+        border: 1px solid var(--bd) !important;
+        color: var(--ac) !important;
+        opacity: 1 !important;
+        box-shadow: none !important;
+      }
+
+      html body[data-t] :is(.icon-btn, .edit-hw-btn, .admin-day-bar button, #adminDayBar button) {
+        background: rgba(255, 255, 255, 0.04) !important;
+        border: 1px solid var(--bd) !important;
+        color: var(--fg) !important;
+        box-shadow: none !important;
+      }
+
+      html body[data-t] :is(.cal-cell.selected, .cal-cell.today, .lesson-card.current) {
+        background: var(--pill) !important;
+        border: 1px solid var(--ac) !important;
+      }
+
+      /* Окно выбора тем и крестик всегда одинаковые в любой теме */
+      html body[data-t] #themesModal .modal {
+        background: #0f1522 !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        color: #f8fafc !important;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65) !important;
+      }
+
+      html body[data-t] #themesModal .close-btn {
+        background: transparent !important;
+        border: none !important;
+        color: rgba(226, 232, 240, 0.75) !important;
+        box-shadow: none !important;
+      }
+
+      html body[data-t] #themesModal .tp-card {
+        background: rgba(15, 23, 42, 0.72) !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        color: #f8fafc !important;
+        box-shadow: none !important;
+      }
+
+      html body[data-t] #themesModal .tp-card.selected {
+        background: rgba(15, 23, 42, 0.88) !important;
+        border: 1px solid #38bdf8 !important;
+        box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45) !important;
+      }
+    `;
+    document.head.appendChild(s);
+  })();
+</script>
 
 
 </body>
