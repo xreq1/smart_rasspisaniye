@@ -4749,6 +4749,54 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     document.head.appendChild(fix);
   })();
 </script>
+<script>
+  (() => {
+    const clean = document.createElement("style");
+    clean.id = "clean-accent-themes";
+    clean.textContent = `
+      body[data-t="slate"] {
+        --bg: #090b10;
+        --card: rgba(17, 21, 30, 0.92);
+        --box: rgba(255, 255, 255, 0.03);
+        --bd: rgba(255, 255, 255, 0.09);
+        --fg: #f1f5f9;
+        --pill: rgba(96, 165, 250, 0.14);
+        --ac: #93c5fd;
+        --bar: linear-gradient(90deg, #475569, #60a5fa, #bae6fd);
+      }
+      body[data-t="copper"] {
+        --bg: #090b10;
+        --card: rgba(17, 21, 30, 0.92);
+        --box: rgba(255, 255, 255, 0.03);
+        --bd: rgba(255, 255, 255, 0.09);
+        --fg: #f1f5f9;
+        --pill: rgba(217, 119, 6, 0.15);
+        --ac: #fbbf24;
+        --bar: linear-gradient(90deg, #b45309, #d97706, #fde68a);
+      }
+      body[data-t] :is(button, .icon-btn, .seg-btn, .edit-hw-btn, .close-btn, .admin-day-bar button, #adminDayBar button) {
+        background: rgba(255, 255, 255, 0.04) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        color: #e2e8f0 !important;
+      }
+      body[data-t] :is(.seg-btn.active, .class-badge, .end-time-pill, .room-pill, .lesson-short, .status-pill, .lesson-num) {
+        background: var(--pill) !important;
+        border: 1px solid var(--ac) !important;
+        color: var(--ac) !important;
+      }
+      body[data-t] :is(.cal-cell:not(.empty), #themesModal .tp-card) {
+        background: rgba(255, 255, 255, 0.025) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        color: #f1f5f9 !important;
+      }
+      body[data-t] :is(#themesModal .tp-card.selected, .cal-cell.selected, .cal-cell.today, .lesson-card.current) {
+        background: var(--pill) !important;
+        border: 1px solid var(--ac) !important;
+      }
+    `;
+    document.head.appendChild(clean);
+  })();
+</script>
 
 </body>
 </html>
