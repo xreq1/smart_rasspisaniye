@@ -4600,6 +4600,9 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
       }
       body[data-t] :is(.legend-code,.countdown-timer,.ann-item-title) { color: var(--ac) !important; }
       body[data-t] .bar-fill { background: var(--bar) !important; }
+      body[data-t] .hero-card::before { background: var(--bar) !important; height: 2px !important; }
+      body[data-t] .bar-fill.break-fill { background: var(--bar) !important; }
+
       body[data-t] .hw-box { border-left: 3px solid var(--ac) !important; }
       body[data-t] :is(.lesson-card.current,.cal-cell.selected,.tp-card.selected) { border-color: var(--ac) !important; }
 
