@@ -4273,11 +4273,11 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     function getSavedTheme() {
       if (!nyAvailable()) return "base";
       const val = localStorage.getItem(STORAGE_KEY);
-      return val === "base" ? "base" : "ny";
+      return val || "ny";
     }
 
     function applyTheme(theme) {
-      const target = theme === "ny" && nyAvailable() ? "ny" : "base";
+      const target = theme === "ny" && !nyAvailable() ? "base" : (theme || "base");
       const isNy = target === "ny";
 
       document.body.classList.toggle("ny-active", isNy);
