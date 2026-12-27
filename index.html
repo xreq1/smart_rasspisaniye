@@ -5036,6 +5036,101 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     applyUnifiedTheme(localStorage.getItem(KEY));
   })();
 </script>
+<script>
+  (() => {
+    const KEY = "gym2_9g_theme_v1";
+    const NY_END = Date.parse("2027-01-11T00:00:00+03:00");
+    const THEMES = [
+      { id: "base", title: "Основная", desc: "Обычный тёмный стиль", bg: "linear-gradient(135deg,#090b10,#6366f1,#06b6d4)" },
+      { id: "ny", title: "Новогодняя (2026/2027)", desc: "Снег, гирлянда и сияние", bg: "linear-gradient(135deg,#059669,#38bdf8,#fde047)", ny: true },
+      { id: "slate", title: "Сланцевая", desc: "Серо-голубой спокойный стиль", bg: "linear-gradient(135deg,#0b111a,#334155,#60a5fa)" },
+      { id: "copper", title: "Медная", desc: "Тёмная бронза и золото", bg: "linear-gradient(135deg,#160c07,#b45309,#fbbf24)" }
+    ];
 
+    const css = document.createElement("style");
+    css.textContent = `
+      #ny-garland, #ny-snow { display: none !important; }
+      body.ny-active #ny-garland { display: flex !important; }
+      body.ny-active #ny-snow { display: block !important; }
+
+      body[data-t] { background: var(--bg) !important; color: var(--fg) !important; }
+      body[data-t] :is(.header,.hero-card,.cal-panel,.schedule-panel,.info-card,.ann-banner,.modal,#pwa-install-card) {
+        background: var(--card) !important; border: 1px solid var(--bd) !important; color: var(--fg) !important;
+      }
+      body[data-t] :is(.countdown-box,.progress-block,.segmented-control,.ann-item,.legend-item,.tp-card,.hw-box,.lesson-card,.cal-cell:not(.empty),.icon-btn,.edit-hw-btn,.seg-btn) {
+        background: var(--box) !important; border-color: var(--bd) !important; color: var(--fg) !important;
+      }
+      body[data-t] :is(.class-badge,.seg-btn.active,.end-time-pill,.room-pill,.room-tag,.lesson-short,.status-pill,.lesson-num,#openCustomStatusModalBtn,#adminAnnBtn,#adminBellsBtn,#adminLogoutBtn) {
+        background: var(--pill) !important; border: 1px solid var(--bd) !important; color: var(--ac) !important; box-shadow: none !important;
+      }
+      body[data-t] :is(.legend-code,.countdown-timer,.ann-item-title) { color: var(--ac) !important; }
+      body[data-t] .bar-fill { background: var(--bar) !important; }
+      body[data-t] .hw-box { border-left: 3px solid var(--ac) !important; }
+      body[data-t] :is(.lesson-card.current,.cal-cell.selected,.tp-card.selected) { border-color: var(--ac) !important; }
+
+      body[data-t="slate"] {
+        --bg: #0b111a; --card: #111927; --box: #0d1522; --bd: rgba(148,163,184,.25);
+        --fg: #e2e8f0; --pill: rgba(96,165,250,.16); --ac: #93c5fd;
+        --bar: linear-gradient(90deg,#475569,#60a5fa,#bae6fd);
+      }
+      body[data-t="copper"] {
+        --bg: #100a07; --card: #17100c; --box: #120c08; --bd: rgba(217,119,6,.32);
+        --fg: #f5ebe0; --pill: rgba(217,119,6,.2); --ac: #fde68a;
+        --bar: linear-gradient(90deg,#9a3412,#d97706,#fcd34d);
+      }
+
+      .tp-list { display: flex; flex-direction: column; gap: 8px; }
+      .tp-card { width: 100%; text-align: left; border-radius: 12px; padding: 10px 12px; border: 1px solid rgba(255,255,255,.15); cursor: pointer; display: flex; align-items: center; gap: 10px; }
+      .tp-card.selected { border-color: #38bdf8; }
+      .tp-dot { width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0; }
+    `;
+    document.head.appendChild(css);
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "icon-btn";
+    btn.textContent = "🖌️ Темы";
+    document.querySelector(".header-controls")?.appendChild(btn);
+
+    const modal = document.createElement("div");
+    modal.className = "modal-backdrop";
+    modal.id = "themesModal";
+    modal.innerHTML = `<div class="modal" style="max-width:380px"><div class="modal-header"><h2>🖌️ Темы</h2><button type="button" class="close-btn">&times;</button></div><div class="tp-list"></div></div>`;
+    document.body.appendChild(modal);
+
+    const list = modal.querySelector(".tp-list");
+    THEMES.forEach((t) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tp-card";
+      b.dataset.id = t.id;
+      b.innerHTML = `<span class="tp-dot" style="background:${t.bg}"></span><div><b>${t.title}</b><div style="font-size:.75rem;opacity:.75">${t.desc}</div></div>`;
+      b.onclick = () => apply(t.id);
+      list.appendChild(b);
+    });
+
+    function apply(raw) {
+      const nyOk = Date.now() < NY_END;
+      const valid = THEMES.some((t) => t.id === raw) ? raw : (nyOk ? "ny" : "base");
+      const id = valid === "ny" && !nyOk ? "base" : valid;
+
+      document.body.className = id === "ny" ? "ny-active" : "";
+      if (id === "slate" || id === "copper") document.body.dataset.t = id;
+      else delete document.body.dataset.t;
+
+      localStorage.setItem(KEY, id);
+      list.querySelectorAll(".tp-card").forEach((c) => {
+        c.classList.toggle("selected", c.dataset.id === id);
+        if (c.dataset.id === "ny") c.disabled = !nyOk;
+      });
+    }
+
+    btn.onclick = () => { apply(localStorage.getItem(KEY)); modal.classList.add("open"); };
+    modal.querySelector(".close-btn").onclick = () => modal.classList.remove("open");
+    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("open"); };
+
+    apply(localStorage.getItem(KEY));
+  })();
+</script>
 </body>
 </html>
