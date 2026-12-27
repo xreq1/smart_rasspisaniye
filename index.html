@@ -2533,7 +2533,7 @@ function renderScheduleWithHW() {
   if (isDayOff) {
     const offName = st === "holiday" ? "Каникулы" : st === "cancel" ? "Уроки отменены" : (isCustomObj ? st.label : "Воскресенье");
     const extraTag = st ? (st === "distant" ? " • ДИСТАНТ" : (isCustomObj ? ` • ${st.label}` : "")) : "";
-    if (titleEl) titleEl.textContent = `${DAY_NAMES[dow].full} (${datePretty})${extraTag}`;
+    if (titleEl) titleEl.textContent = `${DAY_NAMES[dow]?.full || "Воскресенье"} (${datePretty})${extraTag}`;
     const endEl = document.getElementById("panelEndTime"); if (endEl) endEl.textContent = "Выходной";
     if (listEl) listEl.innerHTML = `<div class="lesson-card" style="justify-content:center;color:var(--text-secondary);padding:20px;">В этот день уроков нет — отдыхаем!</div>`;
     return;
@@ -2543,7 +2543,7 @@ function renderScheduleWithHW() {
   if (cloudData.schedDates && cloudData.schedDates[selectedDateStr]) SCHEDULE_DATA[dow] = cloudData.schedDates[selectedDateStr];
   if (typeof origRenderSchedule === "function") origRenderSchedule();
   SCHEDULE_DATA[dow] = backupDay;
-  if (titleEl) titleEl.textContent = `${DAY_NAMES[dow].full} (${datePretty})${st === "distant" ? " • ДИСТАНТ" : ""}`;
+  if (titleEl) titleEl.textContent = `${DAY_NAMES[dow]?.full || "Воскресенье"} (${datePretty})${st === "distant" ? " • ДИСТАНТ" : ""}`;
   const rawDayList = (cloudData.schedDates && cloudData.schedDates[selectedDateStr]) ? cloudData.schedDates[selectedDateStr] : (SCHEDULE_DATA[dow] || []);
   const dayLessons = rawDayList.map(resolveLesson);
   const cards = listEl.querySelectorAll(".lesson-card"), dayHw = cloudData.hw[selectedDateStr] || {};
