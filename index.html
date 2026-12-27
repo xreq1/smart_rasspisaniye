@@ -4952,7 +4952,51 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
   })();
 </script>
 
-  
+<script>
+  (() => {
+    const isOn = (b) =>
+      b.classList.contains("active") ||
+      b.classList.contains("selected") ||
+      b.classList.contains("is-active") ||
+      b.getAttribute("aria-selected") === "true";
+
+    const fixDom = () => {
+      document.querySelectorAll("button").forEach((b) => {
+        const t = b.textContent.trim();
+        if (t === "×" || t === "✕" || t.toLowerCase() === "x") {
+          b.style.setProperty("border", "0", "important");
+          b.style.setProperty("border-width", "0", "important");
+          b.style.setProperty("background", "transparent", "important");
+          b.style.setProperty("box-shadow", "none", "important");
+          b.style.setProperty("outline", "none", "important");
+        }
+      });
+
+      document.querySelectorAll("div").forEach((box) => {
+        const btns = [...box.children].filter((el) => el.tagName === "BUTTON");
+        if (btns.length < 2 || btns.length > 4) return;
+        if (!btns.some(isOn)) return;
+
+        btns.forEach((b) => {
+          if (isOn(b)) {
+            b.style.setProperty("color", "#ffffff", "important");
+            b.style.setProperty("font-weight", "700", "important");
+          } else {
+            b.style.setProperty("border", "0", "important");
+            b.style.setProperty("border-color", "transparent", "important");
+            b.style.setProperty("background", "transparent", "important");
+            b.style.setProperty("box-shadow", "none", "important");
+            b.style.setProperty("color", "rgba(226, 232, 240, 0.5)", "important");
+          }
+        });
+      });
+    };
+
+    fixDom();
+    document.addEventListener("click", () => setTimeout(fixDom, 0), true);
+  })();
+</script>
+
 
 </body>
 </html>
