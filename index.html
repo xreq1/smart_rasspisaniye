@@ -4913,6 +4913,44 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     document.head.appendChild(s);
   })();
 </script>
+<script>
+  (() => {
+    document.getElementById("buttons-and-close-fix")?.remove();
+
+    const s = document.createElement("style");
+    s.id = "buttons-and-close-fix";
+    s.textContent = `
+      /* Все крестики закрытия во всех окнах — без рамки и без фона */
+      html body :is(.close-btn, .modal-header button, [id^="close"]) {
+        background: transparent !important;
+        border: 0 !important;
+        outline: none !important;
+        box-shadow: none !important;
+        color: rgba(226, 232, 240, 0.78) !important;
+      }
+
+      /* Невыбранные вкладки и переключатели везде — без рамки и без заливки */
+      html body[data-t] :is(.segmented-control, .bells-tabs, .modal-tabs, [role="tablist"]) > button:not(.active):not([aria-selected="true"]),
+      html body[data-t] .modal button:not(.active):not(.tp-card):not([type="submit"]):not([id*="Save" i]):not([id*="Reset" i]):not([id*="Confirm" i]):not([id*="Allow" i]):not([id*="Test" i]) {
+        background: transparent !important;
+        border-color: transparent !important;
+        color: rgba(226, 232, 240, 0.56) !important;
+        box-shadow: none !important;
+      }
+
+      /* Выбранная вкладка — чёткая подсветка и яркий текст */
+      html body[data-t] :is(.segmented-control, .bells-tabs, .modal-tabs, [role="tablist"]) > button:is(.active, [aria-selected="true"]),
+      html body[data-t] .modal button.active:not(.tp-card) {
+        background: var(--pill) !important;
+        border: 1px solid var(--ac) !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        box-shadow: none !important;
+      }
+    `;
+    document.head.appendChild(s);
+  })();
+</script>
 
 
 </body>
