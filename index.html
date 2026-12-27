@@ -4729,6 +4729,26 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     setInterval(tick, 1000);
   })();
 </script>
+<script>
+  (() => {
+    const fix = document.createElement("style");
+    fix.textContent = `
+      body[data-t] :is(.cal-cell:not(.empty), #themesModal .tp-card) {
+        background: var(--box) !important;
+        border: 1px solid var(--bd) !important;
+        color: var(--fg) !important;
+      }
+      body[data-t] :is(#themesModal .tp-card.selected, .cal-cell.selected, .lesson-card.current) {
+        background: var(--pill) !important;
+        border: 1.5px solid var(--ac) !important;
+      }
+      body[data-t] .cal-cell.today {
+        border: 1.5px solid var(--ac) !important;
+      }
+    `;
+    document.head.appendChild(fix);
+  })();
+</script>
 
 </body>
 </html>
