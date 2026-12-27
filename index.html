@@ -4615,9 +4615,10 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
       }
 
       .tp-list { display: flex; flex-direction: column; gap: 8px; }
-      .tp-card { width: 100%; text-align: left; border-radius: 12px; padding: 10px 12px; border: 1px solid rgba(255,255,255,.15); cursor: pointer; display: flex; align-items: center; gap: 10px; }
-      .tp-card.selected { border-color: #38bdf8; }
-      .tp-dot { width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0; }
+      .tp-card { width: 100%; text-align: left; border-radius: 12px; padding: 10px 12px; background: rgba(15, 23, 42, 0.72); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.14); cursor: pointer; display: flex; align-items: center; gap: 10px; }
+      .tp-card.selected { border-color: #38bdf8; box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45); }
+      .tp-dot, .tp-swatch { width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; background-size: cover; background-position: center; }
+
     `;
     document.head.appendChild(css);
 
@@ -4639,7 +4640,7 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
       b.type = "button";
       b.className = "tp-card";
       b.dataset.id = t.id;
-      b.innerHTML = `<span class="tp-dot" style="background:${t.bg}"></span><div><b>${t.title}</b><div style="font-size:.75rem;opacity:.75">${t.desc}</div></div>`;
+      b.innerHTML = `<span class="tp-swatch ${t.id}" style="background:${t.bg}"></span><div><b>${t.title}</b><div style="font-size:.75rem;opacity:.75">${t.desc}</div></div>`;
       b.onclick = () => apply(t.id);
       list.appendChild(b);
     });
