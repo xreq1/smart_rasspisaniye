@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>???</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #070d14;
+    color: #e6f1ff;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .app {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    align-items: center;
+  }
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    max-width: 960px;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 8px 0;
+  }
+  .hp-bar-wrap {
+    width: 100%;
+    max-width: 620px;
+    height: 10px;
+    background: #101b29;
+    border: 1px solid #243b55;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 6px;
+    flex-shrink: 0;
+  }
+  .hp-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: #38e8ff;
+    transition: width 0.06s linear;
+  }
+  .canvas-box {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+  }
+  .progress-acc-overlay {
+    position: absolute;
+    left: 50%;
+    top: 18px;
+    transform: translateX(-50%) translateY(8px) scale(0.92);
+    opacity: 0;
+    transition: opacity 0.42s ease-out, transform 0.42s ease-out;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    z-index: 4;
+    pointer-events: none;
+  }
+  .progress-acc-overlay.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+  .progress-pie {
+    width: 34px;
+    height: 34px;
+    display: block;
+    flex-shrink: 0;
+  }
+  #accText {
+    color: #ffffff;
+    font-size: 22px;
+    line-height: 1;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  .touch-zones {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 0;
+    height: 36%;
+    width: 100%;
+    max-width: 620px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    z-index: 5;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  .touch-zone {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @keyframes glitchBig {
+    0%, 78%, 100% {
+      transform: translate(0, 0) skewX(0deg);
+      text-shadow: -5px 0 #ff0055, 5px 0 #00f5d4;
+    }
+    82% {
+      transform: translate(-6px, 2px) skewX(-8deg);
+      text-shadow: 7px -3px #ff0055, -7px 3px #00f5d4;
+    }
+    86% {
+      transform: translate(6px, -2px) skewX(7deg);
+      text-shadow: -7px 2px #00f5d4, 7px -2px #ff0055;
+    }
+    90% {
+      transform: translate(-2px, -1px) skewX(-3deg);
+      text-shadow: 4px 0 #ff0055, -4px 0 #00f5d4;
+    }
+  }
+
+  @keyframes glitchWhisper {
+    0%, 72%, 100% {
+      opacity: 0.24;
+      transform: translate(0, 0) skewX(0deg);
+      text-shadow: -1.5px 0 rgba(255, 0, 85, 0.55), 1.5px 0 rgba(0, 245, 212, 0.55);
+    }
+    76% {
+      opacity: 0.1;
+      transform: translate(-2px, 0.5px) skewX(-10deg);
+      text-shadow: 2.5px 0 rgba(255, 0, 85, 0.7), -2.5px 0 rgba(0, 245, 212, 0.7);
+    }
+    80% {
+      opacity: 0.34;
+      transform: translate(2px, -0.5px) skewX(8deg);
+      text-shadow: -2px 0 rgba(0, 245, 212, 0.65), 2px 0 rgba(255, 0, 85, 0.65);
+    }
+    84% {
+      opacity: 0.18;
+      transform: translate(0, 0) skewX(0deg);
+      text-shadow: -1px 0 rgba(255, 0, 85, 0.45), 1px 0 rgba(0, 245, 212, 0.45);
+    }
+  }
+
+  @keyframes glitchBtn {
+    0%, 82%, 100% {
+      transform: translate(0, 0);
+      box-shadow: -4px 0 0 #ff0055, 4px 0 0 #00f5d4, 0 0 28px rgba(0, 245, 212, 0.28);
+    }
+    86% {
+      transform: translate(-3px, 1px);
+      box-shadow: 5px 0 0 #ff0055, -5px 0 0 #00f5d4, 0 0 34px rgba(255, 0, 85, 0.45);
+    }
+    90% {
+      transform: translate(3px, -1px);
+      box-shadow: -5px 0 0 #00f5d4, 5px 0 0 #ff0055, 0 0 34px rgba(0, 245, 212, 0.45);
+    }
+  }
+
+  .start-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5vh 20px 10vh;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(0, 245, 212, 0.04) 0px,
+        rgba(0, 245, 212, 0.04) 1px,
+        transparent 1px,
+        transparent 3px
+      ),
+      rgba(5, 2, 10, 0.92);
+  }
+  .start-overlay.hidden {
+    display: none;
+  }
+  .whisper-hint {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: clamp(11px, 2.8vw, 13px);
+    letter-spacing: 0.14em;
+    color: #e2e8f0;
+    text-align: center;
+    pointer-events: none;
+    animation: glitchWhisper 2.3s infinite;
+  }
+  .giant-q {
+    flex: 1;
+    min-height: 45vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: clamp(110px, 34vw, 290px);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: 0.06em;
+    color: #f8fafc;
+    animation: glitchBig 1.9s infinite;
+  }
+  .glitch-start-btn {
+    width: min(440px, 92vw);
+    padding: 20px 28px;
+    border: 2px solid #00f5d4;
+    border-radius: 14px;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 0, 85, 0.14) 0px,
+        rgba(255, 0, 85, 0.14) 2px,
+        transparent 2px,
+        transparent 5px
+      ),
+      #0c0618;
+    color: #f8fafc;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: clamp(22px, 6vw, 32px);
+    font-weight: 900;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    text-shadow: -2px 0 #ff0055, 2px 0 #00f5d4;
+    cursor: pointer;
+    animation: glitchBtn 1.6s infinite;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage-wrap">
+    <div class="hp-bar-wrap"><div class="hp-bar-fill" id="hpFill"></div></div>
+    <div class="canvas-box" id="canvasBox">
+      <div class="progress-acc-overlay" id="progressAccOverlay">
+        <svg class="progress-pie" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10.5" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"></circle>
+          <path id="progressSector" d="" fill="#ffffff"></path>
+        </svg>
+        <span id="accText">100.00%</span>
+      </div>
+      <canvas id="game"></canvas>
+      <div class="touch-zones" id="touchZones">
+        <div class="touch-zone" data-lane="0"></div>
+        <div class="touch-zone" data-lane="1"></div>
+        <div class="touch-zone" data-lane="2"></div>
+        <div class="touch-zone" data-lane="3"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="start-overlay" id="startOverlay">
+    <div class="whisper-hint">yOu nEeD aT LEaSt 80% tO pAss...</div>
+    <div class="giant-q">???</div>
+    <button type="button" class="glitch-start-btn" id="startBtn">НАЧАТЬ</button>
+  </div>
+</div>
+
+<script>
+// 1) ПРЯМАЯ ССЫЛКА НА АУДИО (.mp3 / .ogg / .wav) или путь рядом с файлом (например "./freedom-dive.mp3"):
+const AUDIO_URL = "";
+
+// 2) ТВОЯ КАРТА: вставь сюда строки из секции [HitObjects] файла .osu (или весь .osu целиком):
+const OSU_MAP_TEXT = `
+`;
+
+// Либо готовая сжатая строка EMBEDDED (если используешь её, оставь OSU_MAP_TEXT пустым):
+const EMBEDDED = "";
+const EMBEDDED_HP = 5;
+
+const FIXED_APPROACH_MS = 500;
+const PASS_ACC = 80;
+const LANE_KEYS = ["KeyD", "KeyF", "KeyJ", "KeyK"];
+const LANE_LABELS = ["D", "F", "J", "K"];
+const LANE_COLORS = ["#6ef7e0", "#9b82ff", "#f6ffba", "#ff8dc4"];
+const JUDGE_COLORS = {
+  SICK: "#38e8ff",
+  GOOD: "#4dff88",
+  BAD: "#ffe047",
+  MISS: "#ff5964"
+};
+const JUDGE_POP_MS = 220;
+const MAX_PARTICLES = 260;
+const LN_MISS_ALPHA = 0.5;
+const HP_HEAL_MULT = 1.875;
+const HP_PENALTY_MULT = 0.53125;
+const START_DELAY_MS = 1000;
+
+const DEMO_PACKED = (() => {
+  const tokens = [];
+  for (let i = 0; i < 96; i++) {
+    const lane = i % 4;
+    const dt = i === 0 ? 900 : 240;
+    const ln = (i > 0 && i % 12 === 0) ? "+220" : "";
+    tokens.push(String(lane) + String(dt) + ln);
+  }
+  return tokens.join(",");
+})();
+
+function packOsu(text) {
+  const lines = text.split(/\r?\n/);
+  const hasHitHeader = lines.some((raw) => raw.trim() === "[HitObjects]");
+  let inHit = !hasHitHeader;
+  let prev = 0;
+  const out = [];
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line || line.startsWith("//")) continue;
+    if (line.startsWith("[")) {
+      inHit = line === "[HitObjects]";
+      continue;
+    }
+    if (!inHit) continue;
+    const p = line.split(",");
+    if (p.length < 4) continue;
+    const lane = Math.max(0, Math.min(3, Math.floor((parseInt(p[0], 10) * 4) / 512)));
+    const t = parseInt(p[2], 10);
+    if (Number.isNaN(t)) continue;
+    const type = parseInt(p[3], 10) || 0;
+    const end = (type & 128) && p[5] ? parseInt(p[5].split(":")[0], 10) : t;
+    const dt = t - prev;
+    prev = t;
+    out.push(String(lane) + (dt === 0 ? "" : String(dt)) + (end > t ? "+" + (end - t) : ""));
+  }
+  return out.join(",");
+}
+
+function parseOsuHpDrain(text) {
+  const lines = text.split(/\r?\n/);
+  let inDiff = false;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (line.startsWith("[")) {
+      inDiff = line === "[Difficulty]";
+      continue;
+    }
+    if (inDiff && line.startsWith("HPDrainRate:")) {
+      const v = parseFloat(line.split(":")[1]);
+      if (!Number.isNaN(v)) return Math.max(0, Math.min(10, v));
+    }
+  }
+  return null;
+}
+
+function unpack(packed) {
+  if (!packed) return [];
+  const parts = packed.split(",");
+  let prev = 0;
+  const list = [];
+  for (const tok of parts) {
+    if (!tok) continue;
+    const lane = Math.max(0, Math.min(3, parseInt(tok[0], 10) || 0));
+    const rest = tok.slice(1);
+    const plusIdx = rest.indexOf("+");
+    const dtStr = plusIdx >= 0 ? rest.slice(0, plusIdx) : rest;
+    const durStr = plusIdx >= 0 ? rest.slice(plusIdx + 1) : "";
+    const dt = dtStr === "" ? 0 : (parseInt(dtStr, 10) || 0);
+    const dur = durStr === "" ? 0 : (parseInt(durStr, 10) || 0);
+    const t = prev + dt;
+    prev = t;
+    list.push({
+      lane,
+      t,
+      end: t + Math.max(0, dur),
+      isLN: dur > 0,
+      hit: false,
+      holding: false,
+      done: false,
+      missed: false
+    });
+  }
+  return list;
+}
+
+function estimateHpFromNotes(list) {
+  if (list.length < 2) return 5;
+  const spanSec = Math.max(1, (list[list.length - 1].end - list[0].t) / 1000);
+  const nps = list.length / spanSec;
+  return Math.max(2, Math.min(9, Math.round((2.5 + nps * 0.45) * 10) / 10));
+}
+
+function noteColor(n) {
+  return LANE_COLORS[n.lane];
+}
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const canvasBox = document.getElementById("canvasBox");
+const hpFill = document.getElementById("hpFill");
+const accText = document.getElementById("accText");
+const progressAccOverlay = document.getElementById("progressAccOverlay");
+const progressSector = document.getElementById("progressSector");
+const startOverlay = document.getElementById("startOverlay");
+const startBtn = document.getElementById("startBtn");
+
+const customPacked = OSU_MAP_TEXT.trim() ? packOsu(OSU_MAP_TEXT) : "";
+let packedData = customPacked || EMBEDDED || DEMO_PACKED;
+let notes = unpack(packedData);
+const parsedCustomHp = OSU_MAP_TEXT.trim() ? parseOsuHpDrain(OSU_MAP_TEXT) : null;
+let hpDrainRate = parsedCustomHp !== null
+  ? parsedCustomHp
+  : (customPacked ? estimateHpFromNotes(notes) : (EMBEDDED ? (typeof EMBEDDED_HP === "number" ? EMBEDDED_HP : 5) : 5));
+
+const approach = FIXED_APPROACH_MS;
+const fxOn = true;
+const sfxOn = true;
+
+let running = false;
+let failed = false;
+let runStartPerf = performance.now();
+let audioStarted = false;
+let audio = null;
+let audioUrl = AUDIO_URL.trim() || null;
+let audioCtx = null;
+
+if (audioUrl) {
+  audio = new Audio(audioUrl);
+  audio.preload = "none";
+}
+
+let hp = 100;
+let combo = 0;
+let scoreWeight = 0;
+let totalJudged = 0;
+let lastJudge = { label: "", color: "#38e8ff", time: -9999 };
+
+const laneDown = [false, false, false, false];
+const ringPulse = [0, 0, 0, 0];
+const holdGlow = [0, 0, 0, 0];
+const particles = [];
+const rings = [];
+
+function returnToStartScreen() {
+  running = false;
+  audioStarted = false;
+  if (audio) {
+    audio.pause();
+    audio.currentTime = 0;
+  }
+  laneDown.fill(false);
+  ringPulse.fill(0);
+  holdGlow.fill(0);
+  progressAccOverlay.classList.remove("visible");
+  startOverlay.classList.remove("hidden");
+}
+
+function nowMs() {
+  const elapsed = performance.now() - runStartPerf;
+  if (elapsed < START_DELAY_MS) {
+    return elapsed - START_DELAY_MS;
+  }
+  if (audio && audioUrl) {
+    if (!audioStarted) {
+      audioStarted = true;
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+    }
+    if (!audio.paused && audio.readyState >= 2) {
+      return audio.currentTime * 1000;
+    }
+  }
+  return elapsed - START_DELAY_MS;
+}
+
+function getMapDurationMs() {
+  if (audio && audioUrl && Number.isFinite(audio.duration) && audio.duration > 0) {
+    return audio.duration * 1000;
+  }
+  if (notes.length > 0) {
+    return Math.max(1, notes[notes.length - 1].end);
+  }
+  return 1;
+}
+
+function updateProgressPie(fraction) {
+  const f = Math.max(0, Math.min(1, fraction));
+  if (f <= 0.0005) {
+    progressSector.setAttribute("d", "");
+    return;
+  }
+  const cx = 12;
+  const cy = 12;
+  const r = 9.8;
+  if (f >= 0.9995) {
+    progressSector.setAttribute(
+      "d",
+      `M ${cx} ${cy - r} A ${r} ${r} 0 1 1 ${cx - 0.001} ${cy - r} Z`
+    );
+    return;
+  }
+  const angle = f * Math.PI * 2 - Math.PI / 2;
+  const x = cx + r * Math.cos(angle);
+  const y = cy + r * Math.sin(angle);
+  const largeArc = f > 0.5 ? 1 : 0;
+  progressSector.setAttribute(
+    "d",
+    `M ${cx} ${cy} L ${cx} ${cy - r} A ${r} ${r} 0 ${largeArc} 1 ${x.toFixed(3)} ${y.toFixed(3)} Z`
+  );
+}
+
+function playClick(pitch = 520) {
+  if (!sfxOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const now = audioCtx.currentTime;
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(pitch, now);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.05);
+  } catch (_) {}
+}
+
+function spawnParticles(x, y, color, count = 8) {
+  if (!fxOn) return;
+  for (let i = 0; i < count; i++) {
+    if (particles.length >= MAX_PARTICLES) particles.shift();
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 45 + Math.random() * 145;
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 35,
+      color,
+      life: 1,
+      r: 2 + Math.random() * 2.5
+    });
+  }
+}
+
+function spawnRing(x, y, color) {
+  if (!fxOn) return;
+  rings.push({ x, y, color, life: 1 });
+}
+
+function getHpHeal(kind) {
+  const baseSick = Math.max(0.45, 2.2 - hpDrainRate * 0.14);
+  const baseGood = Math.max(0.25, 1.25 - hpDrainRate * 0.08);
+  const base = kind === "SICK" ? baseSick : baseGood;
+  return base * HP_HEAL_MULT;
+}
+
+function getHpPenalty(kind) {
+  const missLoss = (3.2 + hpDrainRate * 1.15) * HP_PENALTY_MULT;
+  return kind === "MISS" ? missLoss : missLoss * 0.45;
+}
+
+function updateHud() {
+  const acc = totalJudged === 0 ? 100 : (scoreWeight / totalJudged) * 100;
+  accText.textContent = `${acc.toFixed(2)}%`;
+  const clampedHp = Math.max(0, Math.min(100, hp));
+  hpFill.style.width = `${clampedHp}%`;
+  hpFill.style.background = clampedHp > 50 ? "#38e8ff" : (clampedHp > 25 ? "#ffe047" : "#ff5964");
+}
+
+function getLayout() {
+  const rect = canvasBox.getBoundingClientRect();
+  const w = Math.max(240, rect.width);
+  const h = Math.max(240, rect.height);
+  const fieldW = Math.min(w, 620);
+  const fieldX = (w - fieldW) / 2;
+  const laneW = fieldW / 4;
+  const hitY = h * 0.78;
+  const noteR = Math.min(48, Math.max(14, laneW * 0.36));
+  return { w, h, fieldX, fieldW, laneW, hitY, noteR };
+}
+
+function recordJudge(label, weight, frameTime, lane, isMiss = false) {
+  totalJudged += 1;
+  scoreWeight += weight;
+  if (isMiss) {
+    combo = 0;
+  } else {
+    combo += 1;
+  }
+  if (label === "SICK" || label === "GOOD") {
+    hp = Math.min(100, hp + getHpHeal(label));
+  } else if (label === "BAD" || label === "MISS") {
+    hp = Math.max(0, hp - getHpPenalty(label));
+    if (hp <= 0) {
+      failed = true;
+      updateHud();
+      returnToStartScreen();
+      return;
+    }
+  }
+  lastJudge = {
+    label,
+    color: JUDGE_COLORS[label] || "#38e8ff",
+    time: frameTime
+  };
+  const { fieldX, laneW, hitY } = getLayout();
+  const cx = fieldX + lane * laneW + laneW / 2;
+  const col = LANE_COLORS[lane];
+  if (!isMiss) {
+    spawnRing(cx, hitY, col);
+    spawnParticles(cx, hitY, col, 9);
+    playClick(label === "SICK" ? 640 : 500);
+  }
+  updateHud();
+}
+
+function applyHit(n, diff, frameTime) {
+  let label = "MISS";
+  let weight = 0;
+  if (diff <= 45) {
+    label = "SICK";
+    weight = 1;
+  } else if (diff <= 95) {
+    label = "GOOD";
+    weight = 0.67;
+  } else if (diff <= 135) {
+    label = "BAD";
+    weight = 0.33;
+  } else if (diff <= 165) {
+    label = "BAD";
+    weight = 0.17;
+  } else {
+    n.missed = true;
+    n.done = true;
+    recordJudge("MISS", 0, frameTime, n.lane, true);
+    return;
+  }
+  n.hit = true;
+  if (n.isLN) {
+    n.holding = true;
+  } else {
+    n.done = true;
+  }
+  recordJudge(label, weight, frameTime, n.lane, false);
+}
+
+function judgeLongNoteRelease(n, diff, frameTime) {
+  n.holding = false;
+  n.done = true;
+  if (diff <= 45) {
+    recordJudge("SICK", 1, frameTime, n.lane, false);
+  } else if (diff <= 95) {
+    recordJudge("GOOD", 0.67, frameTime, n.lane, false);
+  } else if (diff <= 135) {
+    recordJudge("BAD", 0.33, frameTime, n.lane, false);
+  } else if (diff <= 165) {
+    recordJudge("BAD", 0.17, frameTime, n.lane, false);
+  } else {
+    n.missed = true;
+    recordJudge("MISS", 0, frameTime, n.lane, true);
+  }
+}
+
+function handlePress(lane) {
+  laneDown[lane] = true;
+  ringPulse[lane] = 1;
+  if (!running || failed) return;
+  const t = nowMs();
+  const frameTime = performance.now();
+  let best = null;
+  let bestDiff = Infinity;
+  for (const n of notes) {
+    if (n.lane !== lane || n.hit || n.done || n.missed) continue;
+    const d = Math.abs(n.t - t);
+    if (d <= 165 && d < bestDiff) {
+      bestDiff = d;
+      best = n;
+    }
+  }
+  if (best) {
+    applyHit(best, bestDiff, frameTime);
+  } else {
+    playClick(300);
+  }
+}
+
+function handleRelease(lane) {
+  laneDown[lane] = false;
+  if (!running || failed) return;
+  const t = nowMs();
+  const frameTime = performance.now();
+  for (const n of notes) {
+    if (n.lane === lane && n.isLN && n.holding && !n.done && !n.missed) {
+      judgeLongNoteRelease(n, Math.abs(n.end - t), frameTime);
+      break;
+    }
+  }
+}
+
+function checkRunFinished() {
+  if (!running || notes.length === 0) return;
+  const allDone = notes.every((n) => n.done || n.missed);
+  if (!allDone) return;
+  const acc = totalJudged === 0 ? 0 : (scoreWeight / totalJudged) * 100;
+  if (acc < PASS_ACC) {
+    failed = true;
+    returnToStartScreen();
+  } else {
+    running = false;
+    if (audio) audio.pause();
+    window.dispatchEvent(new CustomEvent("fdChallengePassed", { detail: { acc } }));
+  }
+}
+
+function resetRun() {
+  notes = unpack(packedData);
+  hp = 100;
+  combo = 0;
+  scoreWeight = 0;
+  totalJudged = 0;
+  failed = false;
+  running = true;
+  audioStarted = false;
+  runStartPerf = performance.now();
+  particles.length = 0;
+  rings.length = 0;
+  lastJudge = { label: "", color: "#38e8ff", time: -9999 };
+  laneDown.fill(false);
+  ringPulse.fill(0);
+  holdGlow.fill(0);
+  startOverlay.classList.add("hidden");
+  progressAccOverlay.classList.remove("visible");
+  if (audio && audioUrl) {
+    audio.pause();
+    audio.currentTime = 0;
+  }
+  updateProgressPie(0);
+  updateHud();
+}
+
+function drawCircleNote(cx, cy, r, color, alpha = 1, glow = 0) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  if (glow > 0.01) {
+    ctx.save();
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 28 * glow;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.lineWidth = Math.max(6, r * 0.28) + glow * 3;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = "#080f18";
+  ctx.fill();
+  ctx.lineWidth = Math.max(5.5, r * 0.24) + glow * 2.2;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawRoundedLongNoteBody(cx, yHead, yTail, bodyW, color, alpha = 1) {
+  const topY = Math.min(yHead, yTail);
+  const botY = Math.max(yHead, yTail);
+  const totalH = botY - topY;
+  if (totalH <= 0.5) return;
+  const x = cx - bodyW / 2;
+  const cornerR = Math.min(bodyW / 2, totalH / 2);
+
+  ctx.save();
+  ctx.globalAlpha = alpha * 0.52;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  if (ctx.roundRect) {
+    ctx.roundRect(x, topY, bodyW, totalH, cornerR);
+  } else {
+    ctx.moveTo(x + cornerR, topY);
+    ctx.lineTo(x + bodyW - cornerR, topY);
+    ctx.arcTo(x + bodyW, topY, x + bodyW, topY + cornerR, cornerR);
+    ctx.lineTo(x + bodyW, botY - cornerR);
+    ctx.arcTo(x + bodyW, botY, x + bodyW - cornerR, botY, cornerR);
+    ctx.lineTo(x + cornerR, botY);
+    ctx.arcTo(x, botY, x, botY - cornerR, cornerR);
+    ctx.lineTo(x, topY + cornerR);
+    ctx.arcTo(x, topY, x + cornerR, topY, cornerR);
+    ctx.closePath();
+  }
+  ctx.fill();
+  ctx.restore();
+}
+
+function resizeCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvasBox.getBoundingClientRect();
+  canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+  canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+let prevFrame = performance.now();
+function render(frameTime) {
+  const dtSec = Math.min(0.05, Math.max(0.001, (frameTime - prevFrame) / 1000));
+  prevFrame = frameTime;
+
+  const { w, h, fieldX, fieldW, laneW, hitY, noteR } = getLayout();
+  ctx.clearRect(0, 0, w, h);
+
+  ctx.fillStyle = "#0a121c";
+  ctx.fillRect(fieldX, 0, fieldW, h);
+
+  for (let i = 0; i < 4; i++) {
+    const lx = fieldX + i * laneW;
+    ctx.strokeStyle = "rgba(180,210,240,0.08)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(lx, 0);
+    ctx.lineTo(lx, h);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "rgba(180,210,240,0.12)";
+  ctx.beginPath();
+  ctx.moveTo(fieldX + fieldW, 0);
+  ctx.lineTo(fieldX + fieldW, h);
+  ctx.stroke();
+
+  const laneHolding = [false, false, false, false];
+  for (const n of notes) {
+    if (n.isLN && n.holding && !n.done && !n.missed) {
+      laneHolding[n.lane] = true;
+    }
+  }
+
+  for (let i = 0; i < 4; i++) {
+    const cx = fieldX + i * laneW + laneW / 2;
+    const pressedOrHeld = laneDown[i] || laneHolding[i];
+    const targetGlow = pressedOrHeld ? 1 : 0;
+    holdGlow[i] += (targetGlow - holdGlow[i]) * Math.min(1, dtSec * (pressedOrHeld ? 24 : 11));
+    ringPulse[i] = Math.max(0, ringPulse[i] - dtSec * 6.5);
+    const activeGlow = fxOn ? Math.max(holdGlow[i], ringPulse[i]) : 0;
+    const activeR = fxOn ? noteR * (1 - (pressedOrHeld ? 0.06 : 0) + ringPulse[i] * 0.11) : noteR;
+    drawCircleNote(cx, hitY, activeR, LANE_COLORS[i], 1, activeGlow);
+    ctx.fillStyle = "#cfe3f7";
+    ctx.font = `700 ${Math.max(12, Math.round(noteR * 0.34))}px system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(LANE_LABELS[i], cx, Math.min(h - 14, hitY + noteR + 22));
+  }
+
+  if (running) {
+    const t = nowMs();
+    if (frameTime - runStartPerf >= START_DELAY_MS) {
+      progressAccOverlay.classList.add("visible");
+    }
+    updateProgressPie(t <= 0 ? 0 : t / getMapDurationMs());
+
+    for (const n of notes) {
+      if (!running) break;
+      const headDt = n.t - t;
+      const tailDt = n.end - t;
+
+      if (!n.done && !n.missed) {
+        if (!n.hit && headDt < -165) {
+          n.missed = true;
+          n.done = true;
+          recordJudge("MISS", 0, frameTime, n.lane, true);
+        } else if (n.isLN && n.holding && tailDt < -165) {
+          n.missed = true;
+          n.holding = false;
+          n.done = true;
+          recordJudge("MISS", 0, frameTime, n.lane, true);
+        }
+      }
+
+      if (!running || headDt > approach || tailDt < -60) continue;
+      if (n.done && !n.missed) continue;
+
+      const cx = fieldX + n.lane * laneW + laneW / 2;
+      const col = noteColor(n);
+      const alpha = n.missed ? LN_MISS_ALPHA : 1;
+      const yHead = n.holding ? hitY : hitY - (headDt / approach) * hitY;
+
+      if (n.isLN) {
+        const yTail = hitY - (tailDt / approach) * hitY;
+        const bodyW = Math.max(12, noteR * 0.62);
+        drawRoundedLongNoteBody(cx, yHead, yTail, bodyW, col, alpha);
+
+        if (fxOn && n.holding && Math.random() < 0.45) {
+          spawnParticles(cx, hitY, col, 1);
+        }
+      }
+
+      drawCircleNote(cx, yHead, noteR, col, alpha, 0);
+    }
+
+    checkRunFinished();
+  }
+
+  if (fxOn) {
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const rg = rings[i];
+      rg.life -= dtSec * 3.8;
+      if (rg.life <= 0) {
+        rings.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = rg.life * 0.65;
+      ctx.strokeStyle = rg.color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(rg.x, rg.y, noteR + (1 - rg.life) * 26, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.life -= dtSec * 2.6;
+      if (pt.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      pt.x += pt.vx * dtSec;
+      pt.y += pt.vy * dtSec;
+      ctx.save();
+      ctx.globalAlpha = pt.life;
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  if (combo > 0) {
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `800 ${Math.max(28, Math.round(fieldW * 0.08))}px system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(combo), fieldX + fieldW / 2, h * 0.32);
+  }
+
+  const elapsed = frameTime - lastJudge.time;
+  if (lastJudge.label && elapsed >= 0 && elapsed < JUDGE_POP_MS) {
+    const p = elapsed / JUDGE_POP_MS;
+    const ease = 1 - Math.pow(1 - p, 3);
+    const yOffset = (1 - ease) * 18;
+    const alpha = p < 0.7 ? 1 : (1 - (p - 0.7) / 0.3);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, alpha);
+    ctx.fillStyle = lastJudge.color;
+    ctx.font = `900 ${Math.max(20, Math.round(fieldW * 0.052))}px system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(lastJudge.label, fieldX + fieldW / 2, h * 0.43 + yOffset);
+    ctx.restore();
+  }
+
+  requestAnimationFrame(render);
+}
+
+window.addEventListener("keydown", (e) => {
+  if (e.repeat) return;
+  const idx = LANE_KEYS.indexOf(e.code);
+  if (idx !== -1) {
+    e.preventDefault();
+    handlePress(idx);
+  }
+});
+
+window.addEventListener("keyup", (e) => {
+  const idx = LANE_KEYS.indexOf(e.code);
+  if (idx !== -1) {
+    e.preventDefault();
+    handleRelease(idx);
+  }
+});
+
+const activePointers = new Map();
+document.getElementById("touchZones").querySelectorAll(".touch-zone").forEach((el) => {
+  const lane = parseInt(el.dataset.lane, 10);
+  el.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    activePointers.set(e.pointerId, lane);
+    handlePress(lane);
+  });
+  const endPtr = (e) => {
+    if (!activePointers.has(e.pointerId)) return;
+    const ln = activePointers.get(e.pointerId);
+    activePointers.delete(e.pointerId);
+    handleRelease(ln);
+  };
+  el.addEventListener("pointerup", endPtr);
+  el.addEventListener("pointercancel", endPtr);
+});
+
+startBtn.addEventListener("click", resetRun);
+
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+updateProgressPie(0);
+updateHud();
+requestAnimationFrame(render);
+</script>
+</body>
+</html>
