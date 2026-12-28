@@ -5489,7 +5489,7 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
 
       const timerEl = document.getElementById("glitchUnlockDigits");
       if (timerEl) {
-        const showTimer = !admin && left > 0;
+        const showTimer = !admin && !isMaster() && left > 0;
         timerEl.style.display = showTimer ? "block" : "none";
         if (showTimer) {
           timerEl.textContent = formatLeft(left);
@@ -5535,7 +5535,7 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
 
     glitchCard.addEventListener("click", () => {
       if (!isUnlocked()) return;
-      if (!isMaster()) {
+      if (!isAdminOpen() && !isMaster()) {
         modal.classList.remove("open");
         frameWrap.innerHTML = `<iframe src="${CHALLENGE_URL}" allow="autoplay"></iframe>`;
         frameWrap.classList.add("open");
@@ -5573,11 +5573,12 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
 
     syncTimerAndVisibility();
     setInterval(syncTimerAndVisibility, 1000);
-    if (isUnlocked() && isMaster() && localStorage.getItem(STORAGE_KEY) === "glitch") {
+    if (isUnlocked() && (isAdminOpen() || isMaster()) && localStorage.getItem(STORAGE_KEY) === "glitch") {
       applyGlitch();
     }
   })();
 </script>
+
 
 
 
