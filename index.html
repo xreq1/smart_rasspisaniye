@@ -5438,7 +5438,7 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
           </div>
         </div>
         <div class="tp-badges">
-          <span class="tp-badge glitch-tag" id="glitchLockBadge">80%+</span>
+          <span class="tp-badge glitch-tag" id="glitchLockBadge">???</span>
           <span class="tp-badge active" data-active-for="glitch" style="display:none;">Выбрана</span>
         </div>
       </div>
@@ -5649,7 +5649,7 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
       glitchCard.style.display = allowed ? "" : "none";
       const lockBadge = document.getElementById("glitchLockBadge");
       if (lockBadge) {
-        lockBadge.textContent = isMaster() ? "Открыта" : "80%+";
+        lockBadge.textContent = isMaster() ? "Открыта" : "???";
       }
       if ((!allowed || !isMaster()) && document.body.classList.contains("theme-glitch")) {
         document.body.classList.remove("theme-glitch");
