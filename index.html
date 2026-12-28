@@ -5256,10 +5256,16 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
 
     const modal = document.getElementById("themesModal");
     const list = modal?.querySelector(".tp-list");
-    if (!modal || !list || list.querySelector('[data-theme="glitch"]')) return;
+    if (!modal || !list) return;
+
+    document.getElementById("theme-glitch-style")?.remove();
+    list.querySelectorAll('[data-theme="glitch"]').forEach((el) => el.remove());
+    document.getElementById("fdFrameWrap")?.remove();
+    document.getElementById("fdUnlockOverlay")?.remove();
 
     const isAdminOpen = () => {
       if (document.body.classList.contains("is-admin")) return true;
+      if (sessionStorage.getItem("gym2_9g_admin") === "1") return true;
       const bar = document.getElementById("adminDayBar");
       return Boolean(bar && getComputedStyle(bar).display !== "none");
     };
@@ -5300,11 +5306,12 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
         100% { transform: scale(2.6); opacity: 0; }
       }
       .tp-card[data-theme="glitch"] {
+        display: flex !important;
         background: repeating-linear-gradient(0deg, rgba(0, 245, 212, 0.05) 0 1px, transparent 1px 3px), #0c0618 !important;
         border: 1px solid rgba(0, 245, 212, 0.45) !important;
       }
       .tp-card[data-theme="glitch"].is-locked {
-        opacity: 0.72 !important;
+        opacity: 0.78 !important;
         cursor: not-allowed !important;
       }
       .tp-card[data-theme="glitch"] .tp-title {
@@ -5319,10 +5326,10 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
       .glitch-timer-only {
         margin-top: 2px;
         padding-top: 6px;
-        border-top: 1px dashed rgba(192, 132, 252, 0.25);
+        border-top: 1px dashed rgba(192, 132, 252, 0.32);
         font-family: "JetBrains Mono", monospace;
         font-variant-numeric: tabular-nums;
-        font-size: 0.78rem;
+        font-size: 0.8rem;
         font-weight: 800;
         letter-spacing: 0.08em;
         color: #c084fc;
@@ -5484,7 +5491,7 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
       const left = UNLOCK_MS - Date.now();
       const unlocked = isUnlocked();
 
-      glitchCard.style.display = "";
+      glitchCard.style.setProperty("display", "flex", "important");
       glitchCard.classList.toggle("is-locked", !unlocked);
 
       const timerEl = document.getElementById("glitchUnlockDigits");
@@ -5566,9 +5573,21 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
       });
     });
 
+    document.getElementById("openThemesModal")?.addEventListener("click", syncTimerAndVisibility);
+
     new MutationObserver(syncTimerAndVisibility).observe(document.body, {
       attributes: true,
       attributeFilter: ["class"]
+    });
+
+    // Перебиваем старый MutationObserver от ранних вставок, который прятал карточку вне админки
+    new MutationObserver(() => {
+      if (glitchCard.style.display === "none") {
+        glitchCard.style.setProperty("display", "flex", "important");
+      }
+    }).observe(glitchCard, {
+      attributes: true,
+      attributeFilter: ["style"]
     });
 
     syncTimerAndVisibility();
@@ -5578,6 +5597,7 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     }
   })();
 </script>
+
 
 
 
