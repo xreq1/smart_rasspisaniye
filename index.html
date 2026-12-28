@@ -5252,7 +5252,7 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     const STORAGE_KEY = "gym2_9g_theme_v1";
     const FD_MASTER_KEY = "gym2_9g_fd_master";
     const CHALLENGE_URL = "./glitch-challenge.html";
-    const END_MS = Date.parse("2027-01-01T12:00:00+03:00");
+    const UNLOCK_MS = Date.parse("2027-01-01T12:00:00+03:00");
 
     const modal = document.getElementById("themesModal");
     const list = modal?.querySelector(".tp-list");
@@ -5265,7 +5265,7 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     };
 
     const isMaster = () => localStorage.getItem(FD_MASTER_KEY) === "1";
-    const isAvailable = () => isAdminOpen() || isMaster() || Date.now() < END_MS;
+    const isUnlocked = () => isAdminOpen() || isMaster() || Date.now() >= UNLOCK_MS;
 
     const style = document.createElement("style");
     style.id = "theme-glitch-style";
@@ -5302,6 +5302,10 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
       .tp-card[data-theme="glitch"] {
         background: repeating-linear-gradient(0deg, rgba(0, 245, 212, 0.05) 0 1px, transparent 1px 3px), #0c0618 !important;
         border: 1px solid rgba(0, 245, 212, 0.45) !important;
+      }
+      .tp-card[data-theme="glitch"].is-locked {
+        opacity: 0.72 !important;
+        cursor: not-allowed !important;
       }
       .tp-card[data-theme="glitch"] .tp-title {
         font-family: "JetBrains Mono", monospace;
@@ -5445,7 +5449,7 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
           <span class="tp-badge active" data-active-for="glitch" style="display:none;">Выбрана</span>
         </div>
       </div>
-      <div class="glitch-timer-only" id="glitchExpireDigits">--:--:--:--</div>
+      <div class="glitch-timer-only" id="glitchUnlockDigits">--:--:--:--</div>
     `;
     list.appendChild(glitchCard);
 
@@ -5477,16 +5481,22 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
 
     function syncTimerAndVisibility() {
       const admin = isAdminOpen();
-      const allowed = isAvailable();
-      glitchCard.style.display = allowed ? "" : "none";
+      const left = UNLOCK_MS - Date.now();
+      const unlocked = isUnlocked();
 
-      const timerEl = document.getElementById("glitchExpireDigits");
+      glitchCard.style.display = "";
+      glitchCard.classList.toggle("is-locked", !unlocked);
+
+      const timerEl = document.getElementById("glitchUnlockDigits");
       if (timerEl) {
-        timerEl.style.display = admin ? "none" : "block";
-        timerEl.textContent = formatLeft(END_MS - Date.now());
+        const showTimer = !admin && left > 0;
+        timerEl.style.display = showTimer ? "block" : "none";
+        if (showTimer) {
+          timerEl.textContent = formatLeft(left);
+        }
       }
 
-      if (!allowed && document.body.classList.contains("theme-glitch")) {
+      if (!unlocked && document.body.classList.contains("theme-glitch")) {
         document.body.classList.remove("theme-glitch");
         if (localStorage.getItem(STORAGE_KEY) === "glitch") {
           localStorage.setItem(STORAGE_KEY, "base");
@@ -5524,7 +5534,7 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     }
 
     glitchCard.addEventListener("click", () => {
-      if (!isAvailable()) return;
+      if (!isUnlocked()) return;
       if (!isMaster()) {
         modal.classList.remove("open");
         frameWrap.innerHTML = `<iframe src="${CHALLENGE_URL}" allow="autoplay"></iframe>`;
@@ -5563,11 +5573,12 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
 
     syncTimerAndVisibility();
     setInterval(syncTimerAndVisibility, 1000);
-    if (isAvailable() && isMaster() && localStorage.getItem(STORAGE_KEY) === "glitch") {
+    if (isUnlocked() && isMaster() && localStorage.getItem(STORAGE_KEY) === "glitch") {
       applyGlitch();
     }
   })();
 </script>
+
 
 
 
