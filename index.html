@@ -4829,6 +4829,204 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     });
   })();
 </script>
+<script>
+  (() => {
+    const STORAGE_KEY = "gym2_9g_theme_v1";
+    const modal = document.getElementById("themesModal");
+    const list = modal?.querySelector(".tp-list");
+    if (!modal || !list || list.querySelector('[data-theme="granite"]')) return;
+
+    const graniteStyle = document.createElement("style");
+    graniteStyle.id = "theme-granite-style";
+    graniteStyle.textContent = `
+      .tp-swatch.granite {
+        background: linear-gradient(135deg, #141213 15%, #3f383a 55%, #d6a3a3 100%);
+      }
+
+      body.theme-granite {
+        background-color: #141213 !important;
+        background-image:
+          radial-gradient(circle at 15% 0%, rgba(214, 163, 163, 0.12), transparent 42%),
+          radial-gradient(circle at 85% 100%, rgba(168, 158, 156, 0.08), transparent 40%),
+          radial-gradient(rgba(231, 194, 194, 0.04) 1px, transparent 0) !important;
+        background-size: auto, auto, 18px 18px !important;
+        color: #ebe6e5 !important;
+      }
+
+      body.theme-granite .header,
+      body.theme-granite .hero-card,
+      body.theme-granite .cal-panel,
+      body.theme-granite .schedule-panel,
+      body.theme-granite .info-card,
+      body.theme-granite #pwa-install-card,
+      body.theme-granite .ann-banner,
+      body.theme-granite .modal {
+        background: #1d1a1b !important;
+        border: 1px solid rgba(168, 158, 156, 0.18) !important;
+        box-shadow: 0 8px 24px rgba(10, 8, 9, 0.45) !important;
+      }
+
+      body.theme-granite .hero-card::before {
+        background: linear-gradient(90deg, #574e50, #d6a3a3, #edd3d3) !important;
+        height: 2px !important;
+      }
+
+      body.theme-granite .class-badge {
+        background: linear-gradient(135deg, #2b2627, #443c3e) !important;
+        border: 1px solid rgba(214, 163, 163, 0.45) !important;
+        color: #ebe6e5 !important;
+        box-shadow: none !important;
+      }
+
+      body.theme-granite .countdown-box,
+      body.theme-granite .progress-block,
+      body.theme-granite .segmented-control,
+      body.theme-granite .ann-item,
+      body.theme-granite .legend-item,
+      body.theme-granite .tp-card {
+        background: #171415 !important;
+        border-color: rgba(168, 158, 156, 0.16) !important;
+      }
+
+      body.theme-granite .countdown-timer {
+        color: #f5f1f0 !important;
+        font-variant-numeric: tabular-nums;
+      }
+
+      body.theme-granite .bar-fill {
+        background: linear-gradient(90deg, #574e50, #d6a3a3, #f3e1e1) !important;
+      }
+
+      body.theme-granite .bar-fill.break-fill {
+        background: linear-gradient(90deg, #73686a, #a89e9c, #ebe6e5) !important;
+      }
+
+      body.theme-granite .lesson-card,
+      body.theme-granite .cal-cell:not(.empty) {
+        background: #221e20 !important;
+        border-color: rgba(168, 158, 156, 0.14) !important;
+      }
+
+      body.theme-granite .lesson-card.current {
+        background: rgba(214, 163, 163, 0.12) !important;
+        border-color: rgba(214, 163, 163, 0.52) !important;
+      }
+
+      body.theme-granite .cal-cell.selected {
+        background: rgba(214, 163, 163, 0.18) !important;
+        border-color: #d6a3a3 !important;
+      }
+
+      body.theme-granite .cal-cell.today {
+        border-color: #e7c2c2 !important;
+        box-shadow: inset 0 0 0 1px rgba(231, 194, 194, 0.5) !important;
+      }
+
+      body.theme-granite .seg-btn.active {
+        background: #2b2627 !important;
+        color: #f8f5f4 !important;
+        border: 1px solid rgba(214, 163, 163, 0.35) !important;
+        box-shadow: none !important;
+      }
+
+      body.theme-granite .icon-btn,
+      body.theme-granite .edit-hw-btn {
+        background: #221e20 !important;
+        border-color: rgba(168, 158, 156, 0.22) !important;
+        color: #d8d0ce !important;
+      }
+
+      body.theme-granite .room-pill,
+      body.theme-granite .room-tag,
+      body.theme-granite .lesson-short {
+        background: rgba(214, 163, 163, 0.12) !important;
+        border-color: rgba(214, 163, 163, 0.32) !important;
+        color: #edd3d3 !important;
+      }
+
+      body.theme-granite .hw-box {
+        background: #171415 !important;
+        border-color: rgba(168, 158, 156, 0.2) !important;
+        border-left: 3px solid #d6a3a3 !important;
+      }
+
+      body.theme-granite .status-pill {
+        background: rgba(214, 163, 163, 0.14) !important;
+        border-color: rgba(214, 163, 163, 0.38) !important;
+        color: #edd3d3 !important;
+      }
+    `;
+    document.head.appendChild(graniteStyle);
+
+    const graniteCard = document.createElement("button");
+    graniteCard.type = "button";
+    graniteCard.className = "tp-card";
+    graniteCard.dataset.theme = "granite";
+    graniteCard.innerHTML = `
+      <div class="tp-top">
+        <div class="tp-name-wrap">
+          <span class="tp-swatch granite"></span>
+          <div>
+            <div class="tp-title">Гранитовая</div>
+            <div class="tp-desc">Тёпло-серый камень с лёгкой крапинкой и кварцевым акцентом</div>
+          </div>
+        </div>
+        <div class="tp-badges">
+          <span class="tp-badge active" data-active-for="granite" style="display:none;">Выбрана</span>
+        </div>
+      </div>
+    `;
+    list.appendChild(graniteCard);
+
+    function syncGranite(chosen) {
+      const isGranite = chosen === "granite";
+      document.body.classList.toggle("theme-granite", isGranite);
+
+      if (isGranite) {
+        document.body.classList.remove("ny-active", "theme-slate");
+        const garland = document.getElementById("ny-garland");
+        const snow = document.getElementById("ny-snow");
+        if (garland) garland.style.display = "none";
+        if (snow) snow.style.display = "none";
+      }
+
+      modal.querySelectorAll(".tp-card").forEach((card) => {
+        const key = card.dataset.theme;
+        const selected = key === chosen;
+        card.classList.toggle("selected", selected);
+        const badge = card.querySelector(`[data-active-for="${key}"]`);
+        if (badge) badge.style.display = selected ? "inline-block" : "none";
+      });
+    }
+
+    graniteCard.addEventListener("click", () => {
+      localStorage.setItem(STORAGE_KEY, "granite");
+      syncGranite("granite");
+      if (typeof showToast === "function") {
+        showToast("Включена тема: Гранитовая");
+      }
+    });
+
+    modal.querySelectorAll(".tp-card:not([data-theme='granite'])").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.body.classList.remove("theme-granite");
+        graniteCard.classList.remove("selected");
+        const badge = graniteCard.querySelector('[data-active-for="granite"]');
+        if (badge) badge.style.display = "none";
+      });
+    });
+
+    document.getElementById("openThemesModal")?.addEventListener("click", () => {
+      if (localStorage.getItem(STORAGE_KEY) === "granite") {
+        setTimeout(() => syncGranite("granite"), 0);
+      }
+    });
+
+    if (localStorage.getItem(STORAGE_KEY) === "granite") {
+      syncGranite("granite");
+    }
+  })();
+</script>
 
 </body>
 </html>
