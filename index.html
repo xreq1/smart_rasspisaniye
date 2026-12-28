@@ -5027,6 +5027,40 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     }
   })();
 </script>
+<script>
+  (() => {
+    const fix = document.createElement("style");
+    fix.id = "material-themes-accent-fix";
+    fix.textContent = `
+      /* Сланцевая */
+      body.theme-slate .lesson-card.current .lesson-num {
+        background: #2563eb !important;
+        color: #f8fafc !important;
+      }
+      body.theme-slate .legend-code {
+        color: #93c5fd !important;
+      }
+      body.theme-slate .cal-hw-dot,
+      body.theme-slate #calHwHint > span:first-child {
+        background: #60a5fa !important;
+      }
+
+      /* Гранитовая */
+      body.theme-granite .lesson-card.current .lesson-num {
+        background: #6d5254 !important;
+        color: #f8f5f4 !important;
+      }
+      body.theme-granite .legend-code {
+        color: #e7c2c2 !important;
+      }
+      body.theme-granite .cal-hw-dot,
+      body.theme-granite #calHwHint > span:first-child {
+        background: #d6a3a3 !important;
+      }
+    `;
+    document.head.appendChild(fix);
+  })();
+</script>
 
 </body>
 </html>
