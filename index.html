@@ -5061,6 +5061,311 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     document.head.appendChild(fix);
   })();
 </script>
+<script>
+  (() => {
+    const STORAGE_KEY = "gym2_9g_theme_v1";
+    const modal = document.getElementById("themesModal");
+    const list = modal?.querySelector(".tp-list");
+    if (!modal || !list || list.querySelector('[data-theme="glitch"]')) return;
+
+    const glitchStyle = document.createElement("style");
+    glitchStyle.id = "theme-glitch-style";
+    glitchStyle.textContent = `
+      @keyframes glitchTextShift {
+        0%, 82%, 100% {
+          transform: translate(0, 0) skewX(0deg);
+          text-shadow: -1.5px 0 #ff0055, 1.5px 0 #00f5d4;
+        }
+        85% {
+          transform: translate(-1.5px, 0.5px) skewX(-6deg);
+          text-shadow: 2.5px -1px #ff0055, -2.5px 1px #00f5d4;
+        }
+        88% {
+          transform: translate(1.5px, -0.5px) skewX(5deg);
+          text-shadow: -2.5px 1px #00f5d4, 2.5px -1px #ff0055;
+        }
+        91% {
+          transform: translate(0, 0) skewX(0deg);
+          text-shadow: -1px 0 #ff0055, 1px 0 #00f5d4;
+        }
+      }
+
+      @keyframes glitchCardJitter {
+        0%, 86%, 100% {
+          transform: translate(0, 0);
+          box-shadow: -2px 0 0 rgba(255, 0, 85, 0.35), 2px 0 0 rgba(0, 245, 212, 0.35);
+        }
+        89% {
+          transform: translate(-1.5px, 0.5px);
+          box-shadow: 3px 0 0 rgba(255, 0, 85, 0.65), -3px 0 0 rgba(0, 245, 212, 0.65);
+        }
+        92% {
+          transform: translate(1.5px, -0.5px);
+          box-shadow: -3px 0 0 rgba(0, 245, 212, 0.65), 3px 0 0 rgba(255, 0, 85, 0.65);
+        }
+      }
+
+      @keyframes glitchSwatchScan {
+        0% { background-position: 0 0, 0 0; }
+        100% { background-position: 0 24px, 16px 0; }
+      }
+
+      /* Глитч-карточка прямо внутри окна «Темы оформления» */
+      .tp-card[data-theme="glitch"] {
+        position: relative;
+        overflow: hidden;
+        background:
+          repeating-linear-gradient(
+            0deg,
+            rgba(0, 245, 212, 0.05) 0px,
+            rgba(0, 245, 212, 0.05) 1px,
+            transparent 1px,
+            transparent 3px
+          ),
+          #0c0618 !important;
+        border: 1px solid rgba(0, 245, 212, 0.45) !important;
+        animation: glitchCardJitter 2.6s infinite;
+      }
+
+      .tp-card[data-theme="glitch"] .tp-title {
+        font-family: "JetBrains Mono", monospace;
+        letter-spacing: 0.14em;
+        color: #f8fafc !important;
+        animation: glitchTextShift 2.1s infinite;
+      }
+
+      .tp-card[data-theme="glitch"] .tp-desc {
+        color: #c4b5fd !important;
+      }
+
+      .tp-swatch.glitch {
+        background-image:
+          repeating-linear-gradient(
+            0deg,
+            rgba(5, 2, 10, 0.55) 0px,
+            rgba(5, 2, 10, 0.55) 2px,
+            transparent 2px,
+            transparent 4px
+          ),
+          linear-gradient(135deg, #ff0055 0%, #140524 48%, #00f5d4 100%);
+        background-size: 100% 24px, 140% 140%;
+        animation: glitchSwatchScan 1.4s linear infinite;
+        border-color: rgba(0, 245, 212, 0.65) !important;
+      }
+
+      .tp-badge.glitch-tag {
+        background: rgba(255, 0, 85, 0.2);
+        border: 1px solid rgba(0, 245, 212, 0.55);
+        color: #00f5d4;
+      }
+
+      /* Сама тема body.theme-glitch (включается сразу без мини-игры) */
+      body.theme-glitch {
+        background-color: #05020a !important;
+        background-image:
+          repeating-linear-gradient(
+            0deg,
+            rgba(0, 245, 212, 0.035) 0px,
+            rgba(0, 245, 212, 0.035) 1px,
+            transparent 1px,
+            transparent 3px
+          ),
+          radial-gradient(circle at 15% 0%, rgba(255, 0, 85, 0.18), transparent 42%),
+          radial-gradient(circle at 85% 100%, rgba(0, 245, 212, 0.14), transparent 40%) !important;
+        color: #f5f3ff !important;
+      }
+
+      body.theme-glitch .header,
+      body.theme-glitch .hero-card,
+      body.theme-glitch .cal-panel,
+      body.theme-glitch .schedule-panel,
+      body.theme-glitch .info-card,
+      body.theme-glitch #pwa-install-card,
+      body.theme-glitch .ann-banner,
+      body.theme-glitch .modal {
+        background: #0d0719 !important;
+        border: 1px solid rgba(0, 245, 212, 0.3) !important;
+        box-shadow: -2px 0 0 rgba(255, 0, 85, 0.28), 2px 0 0 rgba(0, 245, 212, 0.28), 0 10px 26px rgba(0, 0, 0, 0.6) !important;
+      }
+
+      body.theme-glitch .hero-card::before {
+        background: linear-gradient(90deg, #ff0055, #00f5d4, #ff0055) !important;
+        height: 2px !important;
+      }
+
+      body.theme-glitch .class-badge {
+        background: linear-gradient(135deg, #240736, #4c0519) !important;
+        border: 1px solid rgba(0, 245, 212, 0.55) !important;
+        color: #f8fafc !important;
+        animation: glitchTextShift 2.8s infinite;
+      }
+
+      body.theme-glitch .brand-info h1,
+      body.theme-glitch .countdown-timer {
+        color: #f8fafc !important;
+        font-variant-numeric: tabular-nums;
+        animation: glitchTextShift 3.2s infinite;
+      }
+
+      body.theme-glitch .countdown-box,
+      body.theme-glitch .progress-block,
+      body.theme-glitch .segmented-control,
+      body.theme-glitch .ann-item,
+      body.theme-glitch .legend-item,
+      body.theme-glitch .tp-card:not([data-theme="glitch"]) {
+        background: #080411 !important;
+        border-color: rgba(255, 0, 85, 0.24) !important;
+      }
+
+      body.theme-glitch .bar-fill {
+        background: linear-gradient(90deg, #ff0055, #a855f7, #00f5d4) !important;
+      }
+
+      body.theme-glitch .bar-fill.break-fill {
+        background: linear-gradient(90deg, #00f5d4, #f59e0b, #ff0055) !important;
+      }
+
+      body.theme-glitch .lesson-card,
+      body.theme-glitch .cal-cell:not(.empty) {
+        background: #120922 !important;
+        border-color: rgba(255, 0, 85, 0.22) !important;
+      }
+
+      body.theme-glitch .lesson-card.current {
+        background: rgba(0, 245, 212, 0.1) !important;
+        border-color: #00f5d4 !important;
+      }
+
+      body.theme-glitch .lesson-card.current .lesson-num {
+        background: linear-gradient(135deg, #ff0055, #00f5d4) !important;
+        color: #05020a !important;
+      }
+
+      body.theme-glitch .cal-cell.selected {
+        background: rgba(255, 0, 85, 0.18) !important;
+        border-color: #ff0055 !important;
+      }
+
+      body.theme-glitch .cal-cell.today {
+        border-color: #00f5d4 !important;
+        box-shadow: inset 0 0 0 1px rgba(0, 245, 212, 0.55) !important;
+      }
+
+      body.theme-glitch .seg-btn.active {
+        background: #1f0d36 !important;
+        color: #f8fafc !important;
+        border: 1px solid rgba(0, 245, 212, 0.45) !important;
+        box-shadow: none !important;
+      }
+
+      body.theme-glitch .icon-btn,
+      body.theme-glitch .edit-hw-btn {
+        background: #120922 !important;
+        border-color: rgba(0, 245, 212, 0.28) !important;
+        color: #e9d5ff !important;
+      }
+
+      body.theme-glitch .room-pill,
+      body.theme-glitch .room-tag,
+      body.theme-glitch .lesson-short {
+        background: rgba(0, 245, 212, 0.12) !important;
+        border-color: rgba(0, 245, 212, 0.36) !important;
+        color: #5eead4 !important;
+      }
+
+      body.theme-glitch .legend-code {
+        color: #5eead4 !important;
+      }
+
+      body.theme-glitch .cal-hw-dot,
+      body.theme-glitch #calHwHint > span:first-child {
+        background: #ff0055 !important;
+      }
+
+      body.theme-glitch .hw-box {
+        background: #080411 !important;
+        border-color: rgba(0, 245, 212, 0.22) !important;
+        border-left: 3px solid #ff0055 !important;
+      }
+
+      body.theme-glitch .status-pill {
+        background: rgba(255, 0, 85, 0.14) !important;
+        border-color: rgba(255, 0, 85, 0.42) !important;
+        color: #fda4af !important;
+      }
+    `;
+    document.head.appendChild(glitchStyle);
+
+    const glitchCard = document.createElement("button");
+    glitchCard.type = "button";
+    glitchCard.className = "tp-card";
+    glitchCard.dataset.theme = "glitch";
+    glitchCard.innerHTML = `
+      <div class="tp-top">
+        <div class="tp-name-wrap">
+          <span class="tp-swatch glitch"></span>
+          <div>
+            <div class="tp-title">???</div>
+            <div class="tp-desc">даётся только реальным мастерам</div>
+          </div>
+        </div>
+        <div class="tp-badges">
+          <span class="tp-badge glitch-tag">Тест</span>
+          <span class="tp-badge active" data-active-for="glitch" style="display:none;">Выбрана</span>
+        </div>
+      </div>
+    `;
+    list.appendChild(glitchCard);
+
+    function syncGlitch(chosen) {
+      const isGlitch = chosen === "glitch";
+      document.body.classList.toggle("theme-glitch", isGlitch);
+
+      if (isGlitch) {
+        document.body.classList.remove("ny-active", "theme-slate", "theme-granite");
+        const garland = document.getElementById("ny-garland");
+        const snow = document.getElementById("ny-snow");
+        if (garland) garland.style.display = "none";
+        if (snow) snow.style.display = "none";
+      }
+
+      modal.querySelectorAll(".tp-card").forEach((card) => {
+        const key = card.dataset.theme;
+        const selected = key === chosen;
+        card.classList.toggle("selected", selected);
+        const badge = card.querySelector(`[data-active-for="${key}"]`);
+        if (badge) badge.style.display = selected ? "inline-block" : "none";
+      });
+    }
+
+    glitchCard.addEventListener("click", () => {
+      localStorage.setItem(STORAGE_KEY, "glitch");
+      syncGlitch("glitch");
+      if (typeof showToast === "function") {
+        showToast("Включена тема: ???");
+      }
+    });
+
+    modal.querySelectorAll(".tp-card:not([data-theme='glitch'])").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.body.classList.remove("theme-glitch");
+        glitchCard.classList.remove("selected");
+        const badge = glitchCard.querySelector('[data-active-for="glitch"]');
+        if (badge) badge.style.display = "none";
+      });
+    });
+
+    document.getElementById("openThemesModal")?.addEventListener("click", () => {
+      if (localStorage.getItem(STORAGE_KEY) === "glitch") {
+        setTimeout(() => syncGlitch("glitch"), 0);
+      }
+    });
+
+    if (localStorage.getItem(STORAGE_KEY) === "glitch") {
+      syncGlitch("glitch");
+    }
+  })();
+</script>
 
 </body>
 </html>
