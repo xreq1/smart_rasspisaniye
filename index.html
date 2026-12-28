@@ -5200,6 +5200,38 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
   })();
 </script>
 
+<script>
+  (() => {
+    document.querySelectorAll("button").forEach((b) => {
+      ["border", "border-width", "border-color", "background", "box-shadow", "outline", "color", "font-weight"].forEach(
+        (prop) => b.style.removeProperty(prop)
+      );
+    });
+
+    const restore = document.createElement("style");
+    restore.id = "restore-native-buttons";
+    restore.textContent = `
+      button,
+      .icon-btn,
+      .seg-btn,
+      .edit-hw-btn,
+      .close-btn,
+      .tp-card {
+        transition:
+          background-color 0.2s ease,
+          border-color 0.2s ease,
+          color 0.2s ease,
+          transform 0.14s ease,
+          box-shadow 0.2s ease !important;
+      }
+
+      :is(.icon-btn, .edit-hw-btn, .close-btn, .tp-card):active {
+        transform: scale(0.96);
+      }
+    `;
+    document.head.appendChild(restore);
+  })();
+</script>
 
 </body>
 </html>
