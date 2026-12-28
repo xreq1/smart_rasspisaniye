@@ -5597,6 +5597,36 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     }
   })();
 </script>
+<style id="no-border-fix">
+  .tp-card,
+  .tp-card.selected,
+  .tp-card:hover,
+  .tp-card:focus,
+  .tp-card:focus-visible,
+  body.ny-active .tp-card,
+  body.ny-active .tp-card.selected,
+  body.theme-slate .tp-card,
+  body.theme-slate .tp-card.selected,
+  body.theme-granite .tp-card,
+  body.theme-granite .tp-card.selected,
+  body.theme-glitch .tp-card,
+  body.theme-glitch .tp-card.selected,
+  .tp-card[data-theme="glitch"],
+  .modal,
+  .header,
+  .hero-card,
+  .cal-panel,
+  .schedule-panel,
+  .info-card,
+  #pwa-install-card,
+  .ann-banner,
+  .lesson-card,
+  .cal-cell:not(.empty) {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+</style>
 
 
 
