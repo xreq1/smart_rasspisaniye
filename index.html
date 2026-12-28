@@ -2533,7 +2533,7 @@ function renderScheduleWithHW() {
   if (isDayOff) {
     const offName = st === "holiday" ? "Каникулы" : st === "cancel" ? "Уроки отменены" : (isCustomObj ? st.label : "Воскресенье");
     const extraTag = st ? (st === "distant" ? " • ДИСТАНТ" : (isCustomObj ? ` • ${st.label}` : "")) : "";
-    if (titleEl) titleEl.textContent = `${DAY_NAMES[dow]?.full || "Воскресенье"} (${datePretty})${extraTag}`;
+    if (titleEl) titleEl.textContent = `${DAY_NAMES[dow].full} (${datePretty})${extraTag}`;
     const endEl = document.getElementById("panelEndTime"); if (endEl) endEl.textContent = "Выходной";
     if (listEl) listEl.innerHTML = `<div class="lesson-card" style="justify-content:center;color:var(--text-secondary);padding:20px;">В этот день уроков нет — отдыхаем!</div>`;
     return;
@@ -2543,7 +2543,7 @@ function renderScheduleWithHW() {
   if (cloudData.schedDates && cloudData.schedDates[selectedDateStr]) SCHEDULE_DATA[dow] = cloudData.schedDates[selectedDateStr];
   if (typeof origRenderSchedule === "function") origRenderSchedule();
   SCHEDULE_DATA[dow] = backupDay;
-  if (titleEl) titleEl.textContent = `${DAY_NAMES[dow]?.full || "Воскресенье"} (${datePretty})${st === "distant" ? " • ДИСТАНТ" : ""}`;
+  if (titleEl) titleEl.textContent = `${DAY_NAMES[dow].full} (${datePretty})${st === "distant" ? " • ДИСТАНТ" : ""}`;
   const rawDayList = (cloudData.schedDates && cloudData.schedDates[selectedDateStr]) ? cloudData.schedDates[selectedDateStr] : (SCHEDULE_DATA[dow] || []);
   const dayLessons = rawDayList.map(resolveLesson);
   const cards = listEl.querySelectorAll(".lesson-card"), dayHw = cloudData.hw[selectedDateStr] || {};
@@ -3243,11 +3243,7 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
 </script>
 <script>
   (() => {
-    const FB_ROOT = "https://" +
-  "smart-rasspisaniye-default-rtdb" +
-  ".europe-west1." +
-  "firebasedatabase.app" +
-  "/school9g";
+    const FB_ROOT = "https://firebasedatabase.app";
     const CACHE_KEY = "gym2_9g_cloud_cache_v1";
 
     async function loadFullTree() {
@@ -4028,7 +4024,270 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     }
   })();
 </script>
+<script>
+  (() => {
+    const END_MS = Date.parse("2027-01-11T00:00:00+03:00");
+    const STORAGE_KEY = "gym2_9g_theme_v1";
 
+    const controls = document.querySelector(".header-controls");
+    if (!controls || document.getElementById("openThemesModal")) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "openThemesModal";
+    btn.className = "icon-btn";
+    btn.title = "Выбор темы оформления";
+    btn.textContent = "🖌️ Темы";
+    controls.appendChild(btn);
+
+    const uiStyle = document.createElement("style");
+    uiStyle.id = "theme-picker-ui";
+    uiStyle.textContent = `
+      .tp-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .tp-card {
+        width: 100%;
+        text-align: left;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px 14px;
+        color: var(--text-primary);
+        font-family: inherit;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        transition: border-color 0.18s ease, transform 0.12s ease, background 0.18s ease;
+      }
+      .tp-card:hover:not(:disabled) {
+        border-color: var(--border-active);
+      }
+      .tp-card.selected {
+        border-color: #38bdf8;
+        box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45), 0 6px 20px rgba(2, 132, 199, 0.22);
+      }
+      .tp-card:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .tp-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .tp-name-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .tp-swatch {
+        width: 28px;
+        height: 28px;
+        border-radius: 9px;
+        flex-shrink: 0;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+      }
+      .tp-swatch.base {
+        background: linear-gradient(135deg, #090b10 20%, #6366f1 65%, #06b6d4 100%);
+      }
+      .tp-swatch.ny {
+        background: linear-gradient(135deg, #059669 10%, #38bdf8 55%, #fde047 100%);
+      }
+      .tp-title {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #f8fafc;
+      }
+      .tp-desc {
+        font-size: 0.76rem;
+        color: var(--text-secondary);
+        line-height: 1.35;
+      }
+      .tp-badges {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-shrink: 0;
+      }
+      .tp-badge {
+        font-size: 0.64rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 3px 7px;
+        border-radius: 999px;
+      }
+      .tp-badge.limited {
+        background: rgba(251, 191, 36, 0.16);
+        border: 1px solid rgba(253, 230, 138, 0.45);
+        color: #fde68a;
+      }
+      .tp-badge.active {
+        background: rgba(16, 185, 129, 0.2);
+        border: 1px solid rgba(52, 211, 153, 0.45);
+        color: #6ee7b7;
+      }
+      .tp-expire {
+        margin-top: 2px;
+        padding-top: 6px;
+        border-top: 1px dashed rgba(255, 255, 255, 0.1);
+        font-size: 0.73rem;
+        color: #fca5a5;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+      }
+      .tp-expire-digits {
+        font-family: 'JetBrains Mono', monospace;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        color: #ef4444;
+      }
+    `;
+    document.head.appendChild(uiStyle);
+
+    const modal = document.createElement("div");
+    modal.className = "modal-backdrop";
+    modal.id = "themesModal";
+    modal.innerHTML = `
+      <div class="modal" style="max-width: 420px;">
+        <div class="modal-header">
+          <h2>🖌️ Темы оформления</h2>
+          <button type="button" class="close-btn" id="closeThemesModal">&times;</button>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 10px;">
+          Выбор сохраняется на этом устройстве и не сбивает таймер уроков.
+        </p>
+        <div class="tp-list">
+          <button type="button" class="tp-card" data-theme="base">
+            <div class="tp-top">
+              <div class="tp-name-wrap">
+                <span class="tp-swatch base"></span>
+                <div>
+                  <div class="tp-title">Основная</div>
+                  <div class="tp-desc">Классический тёмный интерфейс 9Г</div>
+                </div>
+              </div>
+              <div class="tp-badges">
+                <span class="tp-badge active" data-active-for="base" style="display:none;">Выбрана</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="tp-card" data-theme="ny">
+            <div class="tp-top">
+              <div class="tp-name-wrap">
+                <span class="tp-swatch ny"></span>
+                <div>
+                  <div class="tp-title">Новогодняя (2026/2027)</div>
+                  <div class="tp-desc">Северное сияние, стекло, гирлянда, снег и таймлайн ДЗ</div>
+                </div>
+              </div>
+              <div class="tp-badges">
+                <span class="tp-badge limited">Лимит</span>
+                <span class="tp-badge active" data-active-for="ny" style="display:none;">Выбрана</span>
+              </div>
+            </div>
+            <div class="tp-expire">
+              <span>Станет недоступна через:</span>
+              <span class="tp-expire-digits" id="nyExpireCountdown">--:--:--:--</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const nyAvailable = () => Date.now() < END_MS;
+
+    function getSavedTheme() {
+      if (!nyAvailable()) return "base";
+      const val = localStorage.getItem(STORAGE_KEY);
+      return val === "base" ? "base" : "ny";
+    }
+
+    function applyTheme(theme) {
+      const target = theme === "ny" && nyAvailable() ? "ny" : "base";
+      const isNy = target === "ny";
+
+      document.body.classList.toggle("ny-active", isNy);
+      const garland = document.getElementById("ny-garland");
+      const snow = document.getElementById("ny-snow");
+      if (garland) garland.style.display = isNy ? "" : "none";
+      if (snow) snow.style.display = isNy ? "" : "none";
+
+      modal.querySelectorAll(".tp-card").forEach((card) => {
+        const key = card.dataset.theme;
+        const selected = key === target;
+        card.classList.toggle("selected", selected);
+        const badge = card.querySelector(`[data-active-for="${key}"]`);
+        if (badge) badge.style.display = selected ? "inline-block" : "none";
+        if (key === "ny") card.disabled = !nyAvailable();
+      });
+    }
+
+    function formatExpireLeft(ms) {
+      if (ms <= 0) return "недоступна";
+      const totalSec = Math.floor(ms / 1000);
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(d)}д ${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+
+    function updateExpireTimer() {
+      const el = document.getElementById("nyExpireCountdown");
+      const left = END_MS - Date.now();
+      if (el) el.textContent = formatExpireLeft(left);
+      if (left <= 0) {
+        localStorage.setItem(STORAGE_KEY, "base");
+        applyTheme("base");
+      }
+    }
+
+    modal.querySelectorAll(".tp-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const chosen = card.dataset.theme;
+        if (chosen === "ny" && !nyAvailable()) return;
+        localStorage.setItem(STORAGE_KEY, chosen);
+        applyTheme(chosen);
+        if (typeof showToast === "function") {
+          showToast(
+            chosen === "ny"
+              ? "Включена тема: Новогодняя (2026/2027)"
+              : "Включена тема: Основная"
+          );
+        }
+      });
+    });
+
+    btn.addEventListener("click", () => {
+      updateExpireTimer();
+      applyTheme(getSavedTheme());
+      modal.classList.add("open");
+    });
+
+    const closeModal = () => modal.classList.remove("open");
+    document.getElementById("closeThemesModal")?.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    applyTheme(getSavedTheme());
+    updateExpireTimer();
+    setInterval(updateExpireTimer, 1000);
+  })();
+</script>
 <script>
   (() => {
     // Вставь путь к файлу рядом с index.html (например "./ny-icon.jpg") или прямую ссылку на картинку
@@ -4568,735 +4827,6 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") checkAnnAndHw();
     });
-  })();
-</script>
-
-<script>
-  (() => {
-    const KEY = "gym2_9g_theme_v1";
-    const NY_END = Date.parse("2027-01-11T00:00:00+03:00");
-    const THEMES = [
-      { id: "base", title: "Основная", desc: "Обычный тёмный стиль", bg: "linear-gradient(135deg,#090b10,#6366f1,#06b6d4)" },
-      { id: "ny", title: "Новогодняя (2026/2027)", desc: "Снег, гирлянда и сияние", bg: "linear-gradient(135deg,#059669,#38bdf8,#fde047)", ny: true },
-      { id: "slate", title: "Сланцевая", desc: "Серо-голубой спокойный стиль", bg: "linear-gradient(135deg,#0b111a,#334155,#60a5fa)" },
-      { id: "copper", title: "Медная", desc: "Тёмная бронза и золото", bg: "linear-gradient(135deg,#160c07,#b45309,#fbbf24)" }
-    ];
-
-    const css = document.createElement("style");
-    css.textContent = `
-      #ny-garland, #ny-snow { display: none !important; }
-      body.ny-active #ny-garland { display: flex !important; }
-      body.ny-active #ny-snow { display: block !important; }
-
-      body[data-t] { background: var(--bg) !important; color: var(--fg) !important; }
-      body[data-t] :is(.header,.hero-card,.cal-panel,.schedule-panel,.info-card,.ann-banner,.modal,#pwa-install-card) {
-        background: var(--card) !important; border: 1px solid var(--bd) !important; color: var(--fg) !important;
-      }
-      body[data-t] :is(.countdown-box,.progress-block,.segmented-control,.ann-item,.legend-item,.tp-card,.hw-box,.lesson-card,.cal-cell:not(.empty),.icon-btn,.edit-hw-btn,.seg-btn) {
-        background: var(--box) !important; border-color: var(--bd) !important; color: var(--fg) !important;
-      }
-      body[data-t] :is(.class-badge,.seg-btn.active,.end-time-pill,.room-pill,.room-tag,.lesson-short,.status-pill,.lesson-num,#openCustomStatusModalBtn,#adminAnnBtn,#adminBellsBtn,#adminLogoutBtn) {
-        background: var(--pill) !important; border: 1px solid var(--bd) !important; color: var(--ac) !important; box-shadow: none !important;
-      }
-      body[data-t] :is(.legend-code,.countdown-timer,.ann-item-title) { color: var(--ac) !important; }
-      body[data-t] .bar-fill { background: var(--bar) !important; }
-      body[data-t] .hero-card::before { background: var(--bar) !important; height: 2px !important; }
-      body[data-t] .bar-fill.break-fill { background: var(--bar) !important; }
-      body[data-t] :is(.cal-hw-dot, .cal-cell::after, #calHwHint::before, #calHwHint span:first-child) { background: var(--ac) !important; color: var(--ac) !important; box-shadow: none !important; }
-      body[data-t] #pwa-install-card :is(button, a) { background: var(--bar) !important; border: 1px solid var(--bd) !important; color: var(--bg) !important; box-shadow: none !important; }
-
-
-      body[data-t] .hw-box { border-left: 3px solid var(--ac) !important; }
-      body[data-t] :is(.lesson-card.current,.cal-cell.selected,.tp-card.selected) { border-color: var(--ac) !important; }
-
-      body[data-t="slate"] {
-        --bg: #0b111a; --card: #111927; --box: #0d1522; --bd: rgba(148,163,184,.25);
-        --fg: #e2e8f0; --pill: rgba(96,165,250,.16); --ac: #93c5fd;
-        --bar: linear-gradient(90deg,#475569,#60a5fa,#bae6fd);
-      }
-      body[data-t="copper"] {
-        --bg: #100a07; --card: #17100c; --box: #120c08; --bd: rgba(217,119,6,.32);
-        --fg: #f5ebe0; --pill: rgba(217,119,6,.2); --ac: #fde68a;
-        --bar: linear-gradient(90deg,#9a3412,#d97706,#fcd34d);
-      }
-
-      .tp-list { display: flex; flex-direction: column; gap: 8px; }
-      .tp-card { width: 100%; text-align: left; border-radius: 12px; padding: 10px 12px; background: rgba(15, 23, 42, 0.72); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.14); cursor: pointer; display: flex; align-items: center; gap: 10px; }
-      .tp-card.selected { border-color: #38bdf8; box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45); }
-      .tp-dot, .tp-swatch { width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; background-size: cover; background-position: center; }
-
-    `;
-    document.head.appendChild(css);
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "icon-btn";
-    btn.textContent = "🖌️ Темы";
-    document.querySelector(".header-controls")?.appendChild(btn);
-
-    const modal = document.createElement("div");
-    modal.className = "modal-backdrop";
-    modal.id = "themesModal";
-    modal.innerHTML = `<div class="modal" style="max-width:380px"><div class="modal-header"><h2>🖌️ Темы</h2><button type="button" class="close-btn">&times;</button></div><div class="tp-list"></div></div>`;
-    document.body.appendChild(modal);
-
-    const list = modal.querySelector(".tp-list");
-    THEMES.forEach((t) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "tp-card";
-      b.dataset.id = t.id;
-      b.innerHTML = `<span class="tp-swatch ${t.id}" style="background:${t.bg}"></span><div><b>${t.title}</b><div style="font-size:.75rem;opacity:.75">${t.desc}</div></div>`;
-      b.onclick = () => apply(t.id);
-      list.appendChild(b);
-    });
-
-    function apply(raw) {
-      const nyOk = Date.now() < NY_END;
-      const valid = THEMES.some((t) => t.id === raw) ? raw : (nyOk ? "ny" : "base");
-      const id = valid === "ny" && !nyOk ? "base" : valid;
-
-      document.body.className = id === "ny" ? "ny-active" : "";
-      if (id === "slate" || id === "copper") document.body.dataset.t = id;
-      else delete document.body.dataset.t;
-
-      localStorage.setItem(KEY, id);
-      list.querySelectorAll(".tp-card").forEach((c) => {
-        c.classList.toggle("selected", c.dataset.id === id);
-        if (c.dataset.id === "ny") c.disabled = !nyOk;
-      });
-    }
-
-    btn.onclick = () => { apply(localStorage.getItem(KEY)); modal.classList.add("open"); };
-    modal.querySelector(".close-btn").onclick = () => modal.classList.remove("open");
-    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("open"); };
-
-    apply(localStorage.getItem(KEY));
-  })();
-</script>
-<script>
-  (() => {
-    const NY_END = Date.parse("2027-01-11T00:00:00+03:00");
-
-    const s = document.createElement("style");
-    s.textContent = `
-      body[data-t] :is(button, .icon-btn, .seg-btn, .edit-hw-btn, .close-btn, .admin-day-bar button, #adminDayBar button) {
-        background: var(--pill) !important;
-        border: 1px solid var(--bd) !important;
-        color: var(--ac) !important;
-        box-shadow: none !important;
-      }
-      body[data-t] #pwa-install-card,
-      body[data-t] #pwa-install-card :is(div, p, span, b, strong, small, h1, h2, h3) {
-        color: var(--fg) !important;
-      }
-      .tp-ny-timer {
-        display: block;
-        margin-top: 3px;
-        font-family: 'JetBrains Mono', monospace;
-        font-variant-numeric: tabular-nums;
-        font-size: 0.72rem;
-        font-weight: 700;
-        color: #ef4444;
-      }
-    `;
-    document.head.appendChild(s);
-
-    const nyCard = document.querySelector('#themesModal .tp-card[data-id="ny"]');
-    const textWrap = nyCard?.querySelector("div");
-    if (textWrap && !document.getElementById("nyCardTimer")) {
-      const timerEl = document.createElement("span");
-      timerEl.className = "tp-ny-timer";
-      timerEl.id = "nyCardTimer";
-      textWrap.appendChild(timerEl);
-    }
-
-    const pad = (n) => String(n).padStart(2, "0");
-    const tick = () => {
-      const el = document.getElementById("nyCardTimer");
-      if (!el) return;
-      const ms = NY_END - Date.now();
-      if (ms <= 0) {
-        el.textContent = "недоступна";
-        return;
-      }
-      const sec = Math.floor(ms / 1000);
-      const d = Math.floor(sec / 86400);
-      el.textContent = `${d}:${pad(Math.floor((sec % 86400) / 3600))}:${pad(Math.floor((sec % 3600) / 60))}:${pad(sec % 60)}`;
-    };
-
-    tick();
-    setInterval(tick, 1000);
-  })();
-</script>
-<script>
-  (() => {
-    const fix = document.createElement("style");
-    fix.textContent = `
-      body[data-t] :is(.cal-cell:not(.empty), #themesModal .tp-card) {
-        background: var(--box) !important;
-        border: 1px solid var(--bd) !important;
-        color: var(--fg) !important;
-      }
-      body[data-t] :is(#themesModal .tp-card.selected, .cal-cell.selected, .lesson-card.current) {
-        background: var(--pill) !important;
-        border: 1.5px solid var(--ac) !important;
-      }
-      body[data-t] .cal-cell.today {
-        border: 1.5px solid var(--ac) !important;
-      }
-    `;
-    document.head.appendChild(fix);
-  })();
-</script>
-<script>
-  (() => {
-    const clean = document.createElement("style");
-    clean.id = "clean-accent-themes";
-    clean.textContent = `
-      body[data-t="slate"] {
-        --bg: #090b10;
-        --card: rgba(17, 21, 30, 0.92);
-        --box: rgba(255, 255, 255, 0.03);
-        --bd: rgba(255, 255, 255, 0.09);
-        --fg: #f1f5f9;
-        --pill: rgba(96, 165, 250, 0.14);
-        --ac: #93c5fd;
-        --bar: linear-gradient(90deg, #475569, #60a5fa, #bae6fd);
-      }
-      body[data-t="copper"] {
-        --bg: #090b10;
-        --card: rgba(17, 21, 30, 0.92);
-        --box: rgba(255, 255, 255, 0.03);
-        --bd: rgba(255, 255, 255, 0.09);
-        --fg: #f1f5f9;
-        --pill: rgba(217, 119, 6, 0.15);
-        --ac: #fbbf24;
-        --bar: linear-gradient(90deg, #b45309, #d97706, #fde68a);
-      }
-      body[data-t] :is(button, .icon-btn, .seg-btn, .edit-hw-btn, .close-btn, .admin-day-bar button, #adminDayBar button) {
-        background: rgba(255, 255, 255, 0.04) !important;
-        border: 1px solid rgba(255, 255, 255, 0.1) !important;
-        color: #e2e8f0 !important;
-      }
-      body[data-t] :is(.seg-btn.active, .class-badge, .end-time-pill, .room-pill, .lesson-short, .status-pill, .lesson-num) {
-        background: var(--pill) !important;
-        border: 1px solid var(--ac) !important;
-        color: var(--ac) !important;
-      }
-      body[data-t] :is(.cal-cell:not(.empty), #themesModal .tp-card) {
-        background: rgba(255, 255, 255, 0.025) !important;
-        border: 1px solid rgba(255, 255, 255, 0.08) !important;
-        color: #f1f5f9 !important;
-      }
-      body[data-t] :is(#themesModal .tp-card.selected, .cal-cell.selected, .cal-cell.today, .lesson-card.current) {
-        background: var(--pill) !important;
-        border: 1px solid var(--ac) !important;
-      }
-    `;
-    document.head.appendChild(clean);
-  })();
-</script>
-<script>
-  (() => {
-    document.getElementById("final-theme-override")?.remove();
-
-    const s = document.createElement("style");
-    s.id = "final-theme-override";
-    s.textContent = `
-      html body[data-t="copper"] {
-        --bg: #160d08 !important;
-        --bg-img: radial-gradient(circle at 15% 5%, rgba(217, 119, 6, 0.24), transparent 46%),
-                  radial-gradient(circle at 85% 95%, rgba(154, 52, 18, 0.2), transparent 46%);
-        --card: #1f140e !important;
-        --box: #160e0a !important;
-        --bd: rgba(217, 119, 6, 0.3) !important;
-        --fg: #f5ebe0 !important;
-        --pill: rgba(217, 119, 6, 0.2) !important;
-        --ac: #fde68a !important;
-        --bar: linear-gradient(90deg, #9a3412, #d97706, #fcd34d) !important;
-      }
-
-      html body[data-t="slate"] {
-        --bg: #0d1522 !important;
-        --bg-img: radial-gradient(circle at 15% 5%, rgba(96, 165, 250, 0.18), transparent 46%),
-                  radial-gradient(circle at 85% 95%, rgba(71, 85, 105, 0.22), transparent 46%);
-        --card: #131e30 !important;
-        --box: #0e1726 !important;
-        --bd: rgba(148, 163, 184, 0.26) !important;
-        --fg: #e2e8f0 !important;
-        --pill: rgba(96, 165, 250, 0.18) !important;
-        --ac: #93c5fd !important;
-        --bar: linear-gradient(90deg, #475569, #60a5fa, #bae6fd) !important;
-      }
-
-      html body[data-t] {
-        background-color: var(--bg) !important;
-        background-image: var(--bg-img) !important;
-        color: var(--fg) !important;
-      }
-
-      html body[data-t] :is(.header, .hero-card, .cal-panel, .schedule-panel, .info-card, .ann-banner, #pwa-install-card) {
-        background: var(--card) !important;
-        border: 1px solid var(--bd) !important;
-        color: var(--fg) !important;
-      }
-
-      html body[data-t] :is(.countdown-box, .progress-block, .ann-item, .legend-item, .hw-box, .lesson-card, .cal-cell:not(.empty)) {
-        background: var(--box) !important;
-        border-color: var(--bd) !important;
-        color: var(--fg) !important;
-      }
-
-      html body[data-t] .segmented-control {
-        background: var(--box) !important;
-        border: 1px solid var(--bd) !important;
-        padding: 3px !important;
-      }
-
-      html body[data-t] .segmented-control > button:not(.active) {
-        background: transparent !important;
-        border: 1px solid transparent !important;
-        color: var(--fg) !important;
-        opacity: 0.68 !important;
-        box-shadow: none !important;
-      }
-
-      html body[data-t] .segmented-control > button.active {
-        background: var(--pill) !important;
-        border: 1px solid var(--bd) !important;
-        color: var(--ac) !important;
-        opacity: 1 !important;
-        box-shadow: none !important;
-      }
-
-      html body[data-t] :is(.icon-btn, .edit-hw-btn, .admin-day-bar button, #adminDayBar button) {
-        background: rgba(255, 255, 255, 0.04) !important;
-        border: 1px solid var(--bd) !important;
-        color: var(--fg) !important;
-        box-shadow: none !important;
-      }
-
-      html body[data-t] :is(.cal-cell.selected, .cal-cell.today, .lesson-card.current) {
-        background: var(--pill) !important;
-        border: 1px solid var(--ac) !important;
-      }
-
-      /* Окно выбора тем и крестик всегда одинаковые в любой теме */
-      html body[data-t] #themesModal .modal {
-        background: #0f1522 !important;
-        border: 1px solid rgba(255, 255, 255, 0.1) !important;
-        color: #f8fafc !important;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65) !important;
-      }
-
-      html body[data-t] #themesModal .close-btn {
-        background: transparent !important;
-        border: none !important;
-        color: rgba(226, 232, 240, 0.75) !important;
-        box-shadow: none !important;
-      }
-
-      html body[data-t] #themesModal .tp-card {
-        background: rgba(15, 23, 42, 0.72) !important;
-        border: 1px solid rgba(255, 255, 255, 0.12) !important;
-        color: #f8fafc !important;
-        box-shadow: none !important;
-      }
-
-      html body[data-t] #themesModal .tp-card.selected {
-        background: rgba(15, 23, 42, 0.88) !important;
-        border: 1px solid #38bdf8 !important;
-        box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45) !important;
-      }
-    `;
-    document.head.appendChild(s);
-  })();
-</script>
-<script>
-  (() => {
-    document.getElementById("buttons-and-close-fix")?.remove();
-
-    const s = document.createElement("style");
-    s.id = "buttons-and-close-fix";
-    s.textContent = `
-      /* Все крестики закрытия во всех окнах — без рамки и без фона */
-      html body :is(.close-btn, .modal-header button, [id^="close"]) {
-        background: transparent !important;
-        border: 0 !important;
-        outline: none !important;
-        box-shadow: none !important;
-        color: rgba(226, 232, 240, 0.78) !important;
-      }
-
-      /* Невыбранные вкладки и переключатели везде — без рамки и без заливки */
-      html body[data-t] :is(.segmented-control, .bells-tabs, .modal-tabs, [role="tablist"]) > button:not(.active):not([aria-selected="true"]),
-      html body[data-t] .modal button:not(.active):not(.tp-card):not([type="submit"]):not([id*="Save" i]):not([id*="Reset" i]):not([id*="Confirm" i]):not([id*="Allow" i]):not([id*="Test" i]) {
-        background: transparent !important;
-        border-color: transparent !important;
-        color: rgba(226, 232, 240, 0.56) !important;
-        box-shadow: none !important;
-      }
-
-      /* Выбранная вкладка — чёткая подсветка и яркий текст */
-      html body[data-t] :is(.segmented-control, .bells-tabs, .modal-tabs, [role="tablist"]) > button:is(.active, [aria-selected="true"]),
-      html body[data-t] .modal button.active:not(.tp-card) {
-        background: var(--pill) !important;
-        border: 1px solid var(--ac) !important;
-        color: #ffffff !important;
-        font-weight: 700 !important;
-        box-shadow: none !important;
-      }
-    `;
-    document.head.appendChild(s);
-  })();
-</script>
-
-
-<script>
-  (() => {
-    const isOn = (b) =>
-      b.classList.contains("active") ||
-      b.classList.contains("selected") ||
-      b.classList.contains("is-active") ||
-      b.getAttribute("aria-selected") === "true";
-
-    const fixDom = () => {
-      document.querySelectorAll("button").forEach((b) => {
-        const t = b.textContent.trim();
-        if (t === "×" || t === "✕" || t.toLowerCase() === "x") {
-          b.style.setProperty("border", "0", "important");
-          b.style.setProperty("border-width", "0", "important");
-          b.style.setProperty("background", "transparent", "important");
-          b.style.setProperty("box-shadow", "none", "important");
-          b.style.setProperty("outline", "none", "important");
-        }
-      });
-
-      document.querySelectorAll("div").forEach((box) => {
-        if (box.closest("#themesModal")) return;
-        const btns = [...box.children].filter((el) => el.tagName === "BUTTON");
-        if (btns.length < 2 || btns.length > 4) return;
-        if (!btns.some(isOn)) return;
-
-        btns.forEach((b) => {
-          if (isOn(b)) {
-            b.style.setProperty("border", "1px solid var(--bd, rgba(148, 163, 184, 0.35))", "important");
-            b.style.setProperty("background", "var(--pill, rgba(96, 165, 250, 0.16))", "important");
-            b.style.setProperty("color", "#ffffff", "important");
-            b.style.setProperty("font-weight", "700", "important");
-          } else {
-            b.style.setProperty("border", "0", "important");
-            b.style.setProperty("border-color", "transparent", "important");
-            b.style.setProperty("background", "transparent", "important");
-            b.style.setProperty("box-shadow", "none", "important");
-            b.style.setProperty("color", "rgba(226, 232, 240, 0.5)", "important");
-            b.style.setProperty("font-weight", "500", "important");
-          }
-        });
-      });
-    };
-
-    fixDom();
-    document.addEventListener("click", () => setTimeout(fixDom, 0), true);
-  })();
-</script>
-<script>
-  (() => {
-    const STORAGE_KEY = "gym2_9g_theme_v1";
-
-    [
-      "clean-accent-themes",
-      "final-theme-override",
-      "buttons-and-close-fix",
-      "theme-copper-style",
-      "theme-slate-style"
-    ].forEach((id) => document.getElementById(id)?.remove());
-
-    delete document.body.dataset.t;
-    delete document.body.dataset.customTheme;
-    document.body.classList.remove("theme-copper", "theme-notebook");
-
-    if (localStorage.getItem(STORAGE_KEY) === "copper") {
-      localStorage.setItem(STORAGE_KEY, "slate");
-    }
-
-    const modal = document.getElementById("themesModal");
-    const list = modal?.querySelector(".tp-list");
-    if (!modal || !list) return;
-
-    list.querySelector('[data-theme="copper"], [data-id="copper"]')?.remove();
-
-    const slateStyle = document.createElement("style");
-    slateStyle.id = "theme-slate-style";
-    slateStyle.textContent = `
-      .tp-swatch.slate {
-        background: linear-gradient(135deg, #0b111a 15%, #334155 55%, #60a5fa 100%);
-      }
-
-      body.theme-slate {
-        background-color: #0b111a !important;
-        background-image:
-          radial-gradient(circle at 15% 0%, rgba(96, 165, 250, 0.12), transparent 42%),
-          radial-gradient(circle at 85% 100%, rgba(148, 163, 184, 0.08), transparent 40%) !important;
-        color: #e2e8f0 !important;
-      }
-
-      body.theme-slate .header,
-      body.theme-slate .hero-card,
-      body.theme-slate .cal-panel,
-      body.theme-slate .schedule-panel,
-      body.theme-slate .info-card,
-      body.theme-slate #pwa-install-card,
-      body.theme-slate .ann-banner,
-      body.theme-slate .modal {
-        background: #111927 !important;
-        border: 1px solid rgba(148, 163, 184, 0.18) !important;
-        box-shadow: 0 8px 24px rgba(2, 6, 23, 0.42) !important;
-      }
-
-      body.theme-slate .hero-card::before {
-        background: linear-gradient(90deg, #475569, #60a5fa, #93c5fd) !important;
-        height: 2px !important;
-      }
-
-      body.theme-slate .class-badge {
-        background: linear-gradient(135deg, #1e293b, #334155) !important;
-        border: 1px solid rgba(96, 165, 250, 0.45) !important;
-        color: #e2e8f0 !important;
-        box-shadow: none !important;
-      }
-
-      body.theme-slate .countdown-box,
-      body.theme-slate .progress-block,
-      body.theme-slate .segmented-control,
-      body.theme-slate .ann-item,
-      body.theme-slate .legend-item,
-      body.theme-slate .tp-card {
-        background: #0d1522 !important;
-        border-color: rgba(148, 163, 184, 0.16) !important;
-      }
-
-      body.theme-slate .countdown-timer {
-        color: #f1f5f9 !important;
-        font-variant-numeric: tabular-nums;
-      }
-
-      body.theme-slate .bar-fill {
-        background: linear-gradient(90deg, #475569, #60a5fa, #bae6fd) !important;
-      }
-
-      body.theme-slate .bar-fill.break-fill {
-        background: linear-gradient(90deg, #64748b, #94a3b8, #e2e8f0) !important;
-      }
-
-      body.theme-slate .lesson-card,
-      body.theme-slate .cal-cell:not(.empty) {
-        background: #141e2e !important;
-        border-color: rgba(148, 163, 184, 0.14) !important;
-      }
-
-      body.theme-slate .lesson-card.current {
-        background: rgba(96, 165, 250, 0.12) !important;
-        border-color: rgba(96, 165, 250, 0.52) !important;
-      }
-
-      body.theme-slate .cal-cell.selected {
-        background: rgba(96, 165, 250, 0.18) !important;
-        border-color: #60a5fa !important;
-      }
-
-      body.theme-slate .cal-cell.today {
-        border-color: #93c5fd !important;
-        box-shadow: inset 0 0 0 1px rgba(147, 197, 253, 0.5) !important;
-      }
-
-      body.theme-slate .seg-btn.active {
-        background: #1e293b !important;
-        color: #f8fafc !important;
-        border: 1px solid rgba(96, 165, 250, 0.35) !important;
-        box-shadow: none !important;
-      }
-
-      body.theme-slate .icon-btn,
-      body.theme-slate .edit-hw-btn {
-        background: #141e2e !important;
-        border-color: rgba(148, 163, 184, 0.22) !important;
-        color: #cbd5e1 !important;
-      }
-
-      body.theme-slate .room-pill,
-      body.theme-slate .room-tag,
-      body.theme-slate .lesson-short {
-        background: rgba(96, 165, 250, 0.12) !important;
-        border-color: rgba(96, 165, 250, 0.32) !important;
-        color: #bfdbfe !important;
-      }
-
-      body.theme-slate .hw-box {
-        background: #0d1522 !important;
-        border-color: rgba(148, 163, 184, 0.2) !important;
-        border-left: 3px solid #60a5fa !important;
-      }
-
-      body.theme-slate .status-pill {
-        background: rgba(96, 165, 250, 0.14) !important;
-        border-color: rgba(96, 165, 250, 0.38) !important;
-        color: #bfdbfe !important;
-      }
-    `;
-    document.head.appendChild(slateStyle);
-
-    let slateCard = list.querySelector('[data-theme="slate"], [data-id="slate"]');
-    if (!slateCard) {
-      slateCard = document.createElement("button");
-      slateCard.type = "button";
-      slateCard.className = "tp-card";
-      slateCard.dataset.theme = "slate";
-      slateCard.innerHTML = `
-        <div class="tp-top">
-          <div class="tp-name-wrap">
-            <span class="tp-swatch slate"></span>
-            <div>
-              <div class="tp-title">Сланцевая</div>
-              <div class="tp-desc">Спокойный серо-голубой фон и холодный синий акцент</div>
-            </div>
-          </div>
-          <div class="tp-badges">
-            <span class="tp-badge active" data-active-for="slate" style="display:none;">Выбрана</span>
-          </div>
-        </div>
-      `;
-      list.appendChild(slateCard);
-    }
-
-    function syncSlate(chosen) {
-      const isSlate = chosen === "slate";
-      document.body.classList.toggle("theme-slate", isSlate);
-      if (isSlate) {
-        document.body.classList.remove("ny-active");
-        const garland = document.getElementById("ny-garland");
-        const snow = document.getElementById("ny-snow");
-        if (garland) garland.style.display = "none";
-        if (snow) snow.style.display = "none";
-      }
-      modal.querySelectorAll(".tp-card").forEach((card) => {
-        const key = card.dataset.theme || card.dataset.id;
-        const selected = key === chosen;
-        card.classList.toggle("selected", selected);
-        const badge = card.querySelector(`[data-active-for="${key}"]`);
-        if (badge) badge.style.display = selected ? "inline-block" : "none";
-      });
-    }
-
-    slateCard.addEventListener("click", () => {
-      localStorage.setItem(STORAGE_KEY, "slate");
-      syncSlate("slate");
-    });
-
-    if (localStorage.getItem(STORAGE_KEY) === "slate") {
-      syncSlate("slate");
-    }
-  })();
-</script>
-
-<script>
-  (() => {
-    document.querySelectorAll("button").forEach((b) => {
-      ["border", "border-width", "border-color", "background", "box-shadow", "outline", "color", "font-weight"].forEach(
-        (prop) => b.style.removeProperty(prop)
-      );
-    });
-
-    const restore = document.createElement("style");
-    restore.id = "restore-native-buttons";
-    restore.textContent = `
-      button,
-      .icon-btn,
-      .seg-btn,
-      .edit-hw-btn,
-      .close-btn,
-      .tp-card {
-        transition:
-          background-color 0.2s ease,
-          border-color 0.2s ease,
-          color 0.2s ease,
-          transform 0.14s ease,
-          box-shadow 0.2s ease !important;
-      }
-
-      :is(.icon-btn, .edit-hw-btn, .close-btn, .tp-card):active {
-        transform: scale(0.96);
-      }
-    `;
-    document.head.appendChild(restore);
-  })();
-</script>
-<script>
-  (() => {
-    document.getElementById("per-theme-buttons")?.remove();
-
-    const s = document.createElement("style");
-    s.id = "per-theme-buttons";
-    s.textContent = `
-      /* 1. Основная тема (когда нет ни ny-active, ни theme-slate) */
-      body:not(.ny-active):not(.theme-slate) .icon-btn,
-      body:not(.ny-active):not(.theme-slate) .edit-hw-btn {
-        background: rgba(15, 23, 42, 0.72) !important;
-        border: 1px solid rgba(148, 163, 184, 0.24) !important;
-        color: #e2e8f0 !important;
-        box-shadow: none !important;
-      }
-      body:not(.ny-active):not(.theme-slate) .seg-btn.active {
-        background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(6, 182, 212, 0.26)) !important;
-        border: 1px solid rgba(56, 189, 248, 0.45) !important;
-        color: #f8fafc !important;
-        box-shadow: 0 2px 10px rgba(6, 182, 212, 0.18) !important;
-      }
-
-      /* 2. Новогодняя (2026/2027) */
-      body.ny-active .icon-btn,
-      body.ny-active .edit-hw-btn {
-        background: rgba(10, 24, 28, 0.62) !important;
-        border: 1px solid rgba(125, 211, 252, 0.34) !important;
-        color: #f0f9ff !important;
-        box-shadow: 0 0 12px rgba(56, 189, 248, 0.14) !important;
-      }
-      body.ny-active .seg-btn.active {
-        background: linear-gradient(135deg, rgba(16, 185, 129, 0.32), rgba(56, 189, 248, 0.28)) !important;
-        border: 1px solid rgba(110, 231, 183, 0.5) !important;
-        color: #ffffff !important;
-        box-shadow: 0 0 14px rgba(52, 211, 153, 0.24) !important;
-      }
-
-      /* 3. Сланцевая */
-      body.theme-slate .icon-btn,
-      body.theme-slate .edit-hw-btn {
-        background: #141e2e !important;
-        border: 1px solid rgba(148, 163, 184, 0.22) !important;
-        color: #cbd5e1 !important;
-        box-shadow: none !important;
-      }
-      body.theme-slate .seg-btn.active {
-        background: #1e293b !important;
-        border: 1px solid rgba(96, 165, 250, 0.38) !important;
-        color: #f8fafc !important;
-        box-shadow: none !important;
-      }
-
-      /* Неактивные вкладки и крестики чистые во всех трёх темах */
-      .seg-btn:not(.active) {
-        background: transparent !important;
-        border-color: transparent !important;
-        box-shadow: none !important;
-      }
-      .close-btn {
-        background: transparent !important;
-        border: 0 !important;
-        box-shadow: none !important;
-      }
-    `;
-    document.head.appendChild(s);
   })();
 </script>
 
