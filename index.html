@@ -5068,6 +5068,12 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     const list = modal?.querySelector(".tp-list");
     if (!modal || !list || list.querySelector('[data-theme="glitch"]')) return;
 
+    const isAdminOpen = () => {
+      if (document.body.classList.contains("is-admin")) return true;
+      const bar = document.getElementById("adminDayBar");
+      return Boolean(bar && getComputedStyle(bar).display !== "none");
+    };
+
     const glitchStyle = document.createElement("style");
     glitchStyle.id = "theme-glitch-style";
     glitchStyle.textContent = `
@@ -5110,7 +5116,6 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
         100% { background-position: 0 24px, 16px 0; }
       }
 
-      /* Глитч-карточка прямо внутри окна «Темы оформления» */
       .tp-card[data-theme="glitch"] {
         position: relative;
         overflow: hidden;
@@ -5159,7 +5164,6 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
         color: #00f5d4;
       }
 
-      /* Сама тема body.theme-glitch (включается сразу без мини-игры) */
       body.theme-glitch {
         background-color: #05020a !important;
         background-image:
@@ -5310,15 +5314,27 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
           </div>
         </div>
         <div class="tp-badges">
-          <span class="tp-badge glitch-tag">Тест</span>
+          <span class="tp-badge glitch-tag">Admin</span>
           <span class="tp-badge active" data-active-for="glitch" style="display:none;">Выбрана</span>
         </div>
       </div>
     `;
     list.appendChild(glitchCard);
 
+    function syncVisibility() {
+      const allowed = isAdminOpen();
+      glitchCard.style.display = allowed ? "" : "none";
+      if (!allowed && document.body.classList.contains("theme-glitch")) {
+        document.body.classList.remove("theme-glitch");
+        if (localStorage.getItem(STORAGE_KEY) === "glitch") {
+          localStorage.setItem(STORAGE_KEY, "base");
+        }
+      }
+    }
+
     function syncGlitch(chosen) {
-      const isGlitch = chosen === "glitch";
+      const allowed = isAdminOpen();
+      const isGlitch = allowed && chosen === "glitch";
       document.body.classList.toggle("theme-glitch", isGlitch);
 
       if (isGlitch) {
@@ -5331,7 +5347,7 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
 
       modal.querySelectorAll(".tp-card").forEach((card) => {
         const key = card.dataset.theme;
-        const selected = key === chosen;
+        const selected = key === (isGlitch ? "glitch" : chosen);
         card.classList.toggle("selected", selected);
         const badge = card.querySelector(`[data-active-for="${key}"]`);
         if (badge) badge.style.display = selected ? "inline-block" : "none";
@@ -5339,6 +5355,7 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     }
 
     glitchCard.addEventListener("click", () => {
+      if (!isAdminOpen()) return;
       localStorage.setItem(STORAGE_KEY, "glitch");
       syncGlitch("glitch");
       if (typeof showToast === "function") {
@@ -5356,12 +5373,19 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     });
 
     document.getElementById("openThemesModal")?.addEventListener("click", () => {
-      if (localStorage.getItem(STORAGE_KEY) === "glitch") {
+      syncVisibility();
+      if (isAdminOpen() && localStorage.getItem(STORAGE_KEY) === "glitch") {
         setTimeout(() => syncGlitch("glitch"), 0);
       }
     });
 
-    if (localStorage.getItem(STORAGE_KEY) === "glitch") {
+    new MutationObserver(syncVisibility).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+
+    syncVisibility();
+    if (isAdminOpen() && localStorage.getItem(STORAGE_KEY) === "glitch") {
       syncGlitch("glitch");
     }
   })();
