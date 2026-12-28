@@ -1,4 +1,4 @@
-const CACHE_NAME = '9g-diary-v5';
+const CACHE_NAME = '9g-diary-v6';
 
 const STATIC_ASSETS = [
   './',
