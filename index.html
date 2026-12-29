@@ -6009,13 +6009,88 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
         return Boolean(bar && getComputedStyle(bar).display !== "none");
       })();
 
-    function tickTimers() {
-      const now = Date.now();
+    function ensureGlitchCss() {
+      if (document.getElementById("glitch-force-css")) return;
+      const s = document.createElement("style");
+      s.id = "glitch-force-css";
+      s.textContent = `
+        body.theme-glitch {
+          background-color: #05020a !important;
+          background-image:
+            repeating-linear-gradient(0deg, rgba(0, 245, 212, 0.035) 0 1px, transparent 1px 3px),
+            radial-gradient(circle at 15% 0%, rgba(255, 0, 85, 0.2), transparent 42%),
+            radial-gradient(circle at 85% 100%, rgba(0, 245, 212, 0.16), transparent 40%) !important;
+          color: #f5f3ff !important;
+        }
+        body.theme-glitch .header,
+        body.theme-glitch .hero-card,
+        body.theme-glitch .cal-panel,
+        body.theme-glitch .schedule-panel,
+        body.theme-glitch .info-card,
+        body.theme-glitch #pwa-install-card,
+        body.theme-glitch .ann-banner,
+        body.theme-glitch .modal {
+          background: #0d0719 !important;
+          border: 1px solid rgba(0, 245, 212, 0.34) !important;
+          box-shadow: -2px 0 0 rgba(255, 0, 85, 0.32), 2px 0 0 rgba(0, 245, 212, 0.32) !important;
+        }
+        body.theme-glitch .hero-card::before {
+          background: linear-gradient(90deg, #ff0055, #00f5d4, #ff0055) !important;
+          height: 2px !important;
+        }
+        body.theme-glitch .class-badge {
+          background: linear-gradient(135deg, #240736, #4c0519) !important;
+          border: 1px solid rgba(0, 245, 212, 0.55) !important;
+        }
+        body.theme-glitch .countdown-box,
+        body.theme-glitch .progress-block,
+        body.theme-glitch .segmented-control,
+        body.theme-glitch .ann-item,
+        body.theme-glitch .legend-item,
+        body.theme-glitch .tp-card:not([data-theme="glitch"]) {
+          background: #080411 !important;
+          border-color: rgba(255, 0, 85, 0.25) !important;
+        }
+        body.theme-glitch .bar-fill {
+          background: linear-gradient(90deg, #ff0055, #a855f7, #00f5d4) !important;
+        }
+        body.theme-glitch .lesson-card,
+        body.theme-glitch .cal-cell:not(.empty) {
+          background: #120922 !important;
+          border-color: rgba(255, 0, 85, 0.24) !important;
+        }
+        body.theme-glitch .lesson-card.current {
+          background: rgba(0, 245, 212, 0.1) !important;
+          border-color: #00f5d4 !important;
+        }
+        body.theme-glitch .lesson-card.current .lesson-num {
+          background: linear-gradient(135deg, #ff0055, #00f5d4) !important;
+          color: #05020a !important;
+        }
+        body.theme-glitch .legend-code,
+        body.theme-glitch .room-pill,
+        body.theme-glitch .room-tag,
+        body.theme-glitch .lesson-short {
+          color: #5eead4 !important;
+        }
+        body.theme-glitch .cal-hw-dot,
+        body.theme-glitch #calHwHint > span:first-child {
+          background: #ff0055 !important;
+        }
+        body.theme-glitch .hw-box {
+          background: #080411 !important;
+          border-left: 3px solid #ff0055 !important;
+        }
+      `;
+      document.head.appendChild(s);
+    }
 
+    function syncAll() {
+      ensureGlitchCss();
+      const now = Date.now();
       const nyEl = document.getElementById("nyExpireCountdown");
-      const nyLeft = NY_END_MS - now;
       if (nyEl) {
-        nyEl.textContent = nyLeft > 0 ? fmt(nyLeft) : "недоступна";
+        nyEl.textContent = NY_END_MS > now ? fmt(NY_END_MS - now) : "недоступна";
       }
 
       const card = document.querySelector('.tp-card[data-theme="glitch"]');
@@ -6024,23 +6099,22 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
       const admin = isAdmin();
       const gLeft = UNLOCK_MS - now;
 
-      if (card) {
-        card.classList.toggle("is-locked", !(admin || master || gLeft <= 0));
-      }
+      if (card) card.classList.toggle("is-locked", !(admin || master || gLeft <= 0));
       if (gDigits) {
         const show = !admin && !master && gLeft > 0;
         gDigits.style.display = show ? "block" : "none";
         if (show) gDigits.textContent = fmt(gLeft);
       }
 
-      if (localStorage.getItem(STORAGE_KEY) === "glitch" && (admin || master)) {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === "glitch" && (admin || master)) {
         document.body.classList.remove("ny-active", "theme-slate", "theme-granite");
         document.body.classList.add("theme-glitch");
       }
     }
 
-    tickTimers();
-    window.setInterval(tickTimers, 1000);
+    syncAll();
+    window.setInterval(syncAll, 500);
   })();
 </script>
 
