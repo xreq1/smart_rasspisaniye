@@ -4836,6 +4836,7 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     const FD_MASTER_KEY = "gym2_9g_fd_master";
     const CHALLENGE_URL = "./glitch-challenge.html";
     const UNLOCK_MS = Date.parse("2026-12-30T12:00:00+03:00");
+    const CLAIM_END_MS = Date.parse("2027-01-17T00:00:00+03:00");
     const NY_END_MS = Date.parse("2027-01-11T00:00:00+03:00");
 
     const modal = document.getElementById("themesModal");
@@ -4857,7 +4858,10 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
       })();
 
     const isMaster = () => localStorage.getItem(FD_MASTER_KEY) === "1";
-    const isGlitchUnlocked = () => isAdmin() || isMaster() || Date.now() >= UNLOCK_MS;
+    const isGlitchUnlocked = () => {
+      const now = Date.now();
+      return isAdmin() || isMaster() || (now >= UNLOCK_MS && now < CLAIM_END_MS);
+    };
 
     const style = document.createElement("style");
     style.id = "clean-extra-themes-style";
@@ -4872,6 +4876,17 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
         82% { transform: translate(-2px, 0.5px) skewX(-9deg); text-shadow: 2.5px -0.5px #7e22ce, -2.5px 0.5px #f0abfc; }
         86% { transform: translate(2px, -0.5px) skewX(7deg); text-shadow: -2px 0.5px #c084fc, 2px -0.5px #581c87; }
       }
+      @keyframes glitchRedTimer {
+        0%, 78%, 100% { transform: translate(0, 0) skewX(0deg); text-shadow: -1.5px 0 #dc2626, 1.5px 0 #fb7185; }
+        82% { transform: translate(-2px, 0.5px) skewX(-9deg); text-shadow: 2.5px -0.5px #b91c1c, -2.5px 0.5px #fca5a5; }
+        86% { transform: translate(2px, -0.5px) skewX(7deg); text-shadow: -2px 0.5px #ef4444, 2px -0.5px #7f1d1d; }
+      }
+      .glitch-timer-only.is-claim {
+        border-top-color: rgba(248, 113, 113, 0.36);
+        color: #f87171;
+        animation: glitchRedTimer 1.6s infinite;
+      }
+
       @keyframes fdUnlockFlash {
         0% { opacity: 0; transform: scale(0.86); filter: hue-rotate(-35deg); }
         25% { opacity: 1; transform: scale(1.06); filter: hue-rotate(30deg); }
@@ -5584,15 +5599,31 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
       const nyEl = document.getElementById("nyExpireCountdown");
       if (nyEl) nyEl.textContent = now < NY_END_MS ? fmt(NY_END_MS - now) : "недоступна";
 
-      const left = UNLOCK_MS - now;
-      const show = !isAdmin() && !isMaster() && left > 0;
-      glitchCard.classList.toggle("is-locked", !isGlitchUnlocked());
+      const admin = isAdmin();
+      const master = isMaster();
+      const unlocked = isGlitchUnlocked();
+      glitchCard.classList.toggle("is-locked", !unlocked);
+
       const digits = document.getElementById("glitchUnlockDigits");
-      if (digits) {
-        digits.style.display = show ? "block" : "none";
-        if (show) digits.textContent = fmt(left);
+      if (!digits) return;
+
+      if (admin || master) {
+        digits.style.display = "none";
+        digits.classList.remove("is-claim");
+      } else if (now < UNLOCK_MS) {
+        digits.style.display = "block";
+        digits.classList.remove("is-claim");
+        digits.textContent = fmt(UNLOCK_MS - now);
+      } else if (now < CLAIM_END_MS) {
+        digits.style.display = "block";
+        digits.classList.add("is-claim");
+        digits.textContent = fmt(CLAIM_END_MS - now);
+      } else {
+        digits.style.display = "none";
+        digits.classList.remove("is-claim");
       }
     }
+
 
     list.addEventListener("click", (e) => {
       const card = e.target.closest(".tp-card");
