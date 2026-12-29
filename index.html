@@ -5115,9 +5115,17 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
         }
       }
 
-            body.theme-glitch #countdownTimer {
-        font-family: "JetBrains Mono", monospace !important;
+                  @font-face {
+        font-family: "GlitchTimerFont";
+        src: url("./timer-font.ttf") format("truetype");
+        font-display: swap;
       }
+
+      body.theme-glitch #countdownTimer {
+        font-family: "GlitchTimerFont", "JetBrains Mono", monospace !important;
+        font-variant-numeric: tabular-nums;
+      }
+      
 
             body.theme-glitch #subgroupSelector {
         flex: 1 0 100%;
@@ -5125,11 +5133,18 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
-      body.theme-glitch #subgroupSelector .seg-btn {
-        padding: 7px 4px;
-        font-size: 0.72rem;
-        white-space: nowrap;
+            body.theme-glitch #subgroupSelector .seg-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 6px 3px;
+        font-size: 0.63rem;
+        line-height: 1.15;
+        white-space: normal;
+        overflow-wrap: break-word;
       }
+      
 
       body.theme-glitch #lessonProgressBar {
         background-image:
