@@ -5988,6 +5988,54 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
   })();
 </script>
 
+<script>
+  (() => {
+    const STORAGE_KEY = "gym2_9g_theme_v1";
+    const FD_MASTER_KEY = "gym2_9g_fd_master";
+    const UNLOCK_MS = Date.parse("2027-01-01T12:00:00+03:00");
+
+    const maxId = window.setTimeout(() => {}, 0);
+    for (let i = 1; i <= maxId; i++) {
+      window.clearInterval(i);
+    }
+
+    const isAdmin = () =>
+      document.body.classList.contains("is-admin") ||
+      sessionStorage.getItem("gym2_9g_admin") === "1" ||
+      (() => {
+        const bar = document.getElementById("adminDayBar");
+        return Boolean(bar && getComputedStyle(bar).display !== "none");
+      })();
+
+    function tickGlitchOnly() {
+      const card = document.querySelector('.tp-card[data-theme="glitch"]');
+      const digits = document.getElementById("glitchUnlockDigits");
+      const master = localStorage.getItem(FD_MASTER_KEY) === "1";
+      const admin = isAdmin();
+      const left = UNLOCK_MS - Date.now();
+
+      if (card) {
+        card.classList.toggle("is-locked", !(admin || master || left <= 0));
+      }
+      if (digits) {
+        const show = !admin && !master && left > 0;
+        digits.style.display = show ? "block" : "none";
+        if (show) {
+          const s = Math.floor(left / 1000);
+          const p = (n) => String(n).padStart(2, "0");
+          digits.textContent = `${p(Math.floor(s / 86400))}:${p(Math.floor((s % 86400) / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
+        }
+      }
+      if (localStorage.getItem(STORAGE_KEY) === "glitch" && (admin || master)) {
+        document.body.classList.remove("ny-active", "theme-slate", "theme-granite");
+        document.body.classList.add("theme-glitch");
+      }
+    }
+
+    tickGlitchOnly();
+    window.setInterval(tickGlitchOnly, 1000);
+  })();
+</script>
 
 
 
