@@ -5992,6 +5992,7 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
   (() => {
     const STORAGE_KEY = "gym2_9g_theme_v1";
     const FD_MASTER_KEY = "gym2_9g_fd_master";
+    const CHALLENGE_URL = "./glitch-challenge.html";
     const NY_END_MS = Date.parse("2027-01-11T00:00:00+03:00");
     const UNLOCK_MS = Date.parse("2027-01-01T12:00:00+03:00");
 
@@ -6009,11 +6010,14 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
         return Boolean(bar && getComputedStyle(bar).display !== "none");
       })();
 
+    const isMaster = () => localStorage.getItem(FD_MASTER_KEY) === "1";
+
     function ensureGlitchCss() {
       if (document.getElementById("glitch-force-css")) return;
       const s = document.createElement("style");
       s.id = "glitch-force-css";
       s.textContent = `
+        html.theme-glitch,
         body.theme-glitch {
           background-color: #05020a !important;
           background-image:
@@ -6085,6 +6089,54 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
       document.head.appendChild(s);
     }
 
+    function paintGlitch(on) {
+      document.documentElement.classList.toggle("theme-glitch", on);
+      document.body.classList.toggle("theme-glitch", on);
+      if (on) {
+        document.body.classList.remove("ny-active", "theme-slate", "theme-granite");
+        const garland = document.getElementById("ny-garland");
+        const snow = document.getElementById("ny-snow");
+        if (garland) garland.style.display = "none";
+        if (snow) snow.style.display = "none";
+      }
+      document.querySelectorAll("#themesModal .tp-card").forEach((c) => {
+        const key = c.dataset.theme;
+        const active = on ? key === "glitch" : key === (localStorage.getItem(STORAGE_KEY) || "base");
+        c.classList.toggle("selected", active);
+        const badge = c.querySelector(`[data-active-for="${key}"]`);
+        if (badge) badge.style.display = active ? "inline-block" : "none";
+      });
+    }
+
+    window.addEventListener("click", (e) => {
+      const card = e.target.closest?.("#themesModal .tp-card");
+      if (!card) return;
+      const chosen = card.dataset.theme;
+      if (chosen === "glitch") {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        const admin = isAdmin();
+        const master = isMaster();
+        if (!admin && !master && Date.now() < UNLOCK_MS) return;
+        if (!admin && !master) {
+          document.getElementById("themesModal")?.classList.remove("open");
+          const wrap = document.getElementById("fdFrameWrap");
+          if (wrap) {
+            wrap.innerHTML = `<iframe src="${CHALLENGE_URL}" allow="autoplay"></iframe>`;
+            wrap.classList.add("open");
+          }
+          return;
+        }
+        ensureGlitchCss();
+        localStorage.setItem(STORAGE_KEY, "glitch");
+        paintGlitch(true);
+      } else {
+        document.documentElement.classList.remove("theme-glitch");
+        document.body.classList.remove("theme-glitch");
+      }
+    }, true);
+
     function syncAll() {
       ensureGlitchCss();
       const now = Date.now();
@@ -6092,24 +6144,19 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
       if (nyEl) {
         nyEl.textContent = NY_END_MS > now ? fmt(NY_END_MS - now) : "недоступна";
       }
-
+      const admin = isAdmin();
+      const master = isMaster();
+      const gLeft = UNLOCK_MS - now;
       const card = document.querySelector('.tp-card[data-theme="glitch"]');
       const gDigits = document.getElementById("glitchUnlockDigits");
-      const master = localStorage.getItem(FD_MASTER_KEY) === "1";
-      const admin = isAdmin();
-      const gLeft = UNLOCK_MS - now;
-
       if (card) card.classList.toggle("is-locked", !(admin || master || gLeft <= 0));
       if (gDigits) {
         const show = !admin && !master && gLeft > 0;
         gDigits.style.display = show ? "block" : "none";
         if (show) gDigits.textContent = fmt(gLeft);
       }
-
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved === "glitch" && (admin || master)) {
-        document.body.classList.remove("ny-active", "theme-slate", "theme-granite");
-        document.body.classList.add("theme-glitch");
+      if (localStorage.getItem(STORAGE_KEY) === "glitch" && (admin || master)) {
+        paintGlitch(true);
       }
     }
 
@@ -6117,6 +6164,7 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
     window.setInterval(syncAll, 500);
   })();
 </script>
+
 
 
 
