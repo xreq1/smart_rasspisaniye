@@ -5052,72 +5052,171 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
       body.theme-glitch .cal-hw-dot,
       body.theme-glitch #calHwHint > span:first-child { background: #ff0055 !important; }
       body.theme-glitch .hw-box { background: #080411 !important; border-left: 3px solid #ff0055 !important; }
-            @keyframes glitchBarScan {
+                  @keyframes glitchScanY {
         0% { background-position: 0 0, 0 0; }
-        100% { background-position: 28px 0, 0 0; }
+        100% { background-position: 0 6px, 0 0; }
       }
 
-      /* Три разные полоски прогресса: урок / перемена / учебный день */
+      @keyframes glitchBtnSnap {
+        0% {
+          transform: translate(0, 0) skewX(0deg);
+          filter: hue-rotate(0deg);
+          box-shadow: -2px 0 0 rgba(255, 0, 85, 0.7), 2px 0 0 rgba(0, 245, 212, 0.7);
+        }
+        28% {
+          transform: translate(-3px, 1px) skewX(-10deg);
+          filter: hue-rotate(55deg);
+          box-shadow: 4px -1px 0 rgba(255, 0, 85, 0.9), -4px 1px 0 rgba(0, 245, 212, 0.9);
+        }
+        56% {
+          transform: translate(3px, -1px) skewX(8deg);
+          filter: hue-rotate(-40deg);
+          box-shadow: -3px 1px 0 rgba(0, 245, 212, 0.85), 3px -1px 0 rgba(255, 0, 85, 0.85);
+        }
+        100% {
+          transform: translate(0, 0) skewX(0deg);
+          filter: hue-rotate(0deg);
+          box-shadow: -1.5px 0 0 rgba(255, 0, 85, 0.45), 1.5px 0 0 rgba(0, 245, 212, 0.45);
+        }
+      }
+
+      @keyframes glitchPillJitter {
+        0%, 76%, 100% {
+          transform: translate(0, 0) skewX(0deg);
+          box-shadow: -1.5px 0 0 rgba(255, 0, 85, 0.55), 1.5px 0 0 rgba(0, 245, 212, 0.55);
+          text-shadow: -1px 0 #ff0055, 1px 0 #00f5d4;
+        }
+        80% {
+          transform: translate(-2px, 0.5px) skewX(-7deg);
+          box-shadow: 3px 0 0 rgba(255, 0, 85, 0.85), -3px 0 0 rgba(0, 245, 212, 0.85);
+          text-shadow: 2px 0 #ff0055, -2px 0 #00f5d4;
+        }
+        84% {
+          transform: translate(2px, -0.5px) skewX(6deg);
+          box-shadow: -2.5px 0 0 rgba(0, 245, 212, 0.85), 2.5px 0 0 rgba(255, 0, 85, 0.85);
+          text-shadow: -2px 0 #00f5d4, 2px 0 #ff0055;
+        }
+      }
+
+      @keyframes glitchDotBlink {
+        0%, 40%, 100% {
+          background: #00f5d4;
+          box-shadow: -2px 0 6px #ff0055, 2px 0 6px #00f5d4;
+          transform: translateX(0) scale(1);
+        }
+        45% {
+          background: #ff0055;
+          box-shadow: 2px 0 8px #00f5d4, -2px 0 8px #ff0055;
+          transform: translateX(-1.5px) scale(1.25);
+        }
+        50% {
+          background: #e879f9;
+          transform: translateX(1.5px) scale(0.9);
+        }
+      }
+
+      /* Единый шрифт по всей теме (подставляется любой из подключённых шрифтов) */
+      body.theme-glitch,
+      body.theme-glitch * {
+        font-family: "JetBrains Mono", monospace !important;
+      }
+
+      /* Полоски прогресса: тонкие горизонтальные линии, как на фоне */
       body.theme-glitch #lessonProgressBar {
         background-image:
           repeating-linear-gradient(
-            -55deg,
-            rgba(255, 255, 255, 0.14) 0 6px,
-            transparent 6px 12px
+            0deg,
+            rgba(5, 2, 10, 0.55) 0px,
+            rgba(5, 2, 10, 0.55) 1px,
+            transparent 1px,
+            transparent 3px
           ),
-          linear-gradient(90deg, #ff0055 0%, #c026d3 52%, #00f5d4 100%) !important;
-        background-size: 28px 100%, 100% 100% !important;
-        box-shadow: 0 0 12px rgba(255, 0, 85, 0.45), 0 0 8px rgba(0, 245, 212, 0.3) !important;
-        animation: glitchBarScan 1.1s linear infinite;
+          linear-gradient(90deg, #ff0055 0%, #a855f7 55%, #00f5d4 100%) !important;
+        background-size: 100% 6px, 100% 100% !important;
+        box-shadow: 0 0 10px rgba(255, 0, 85, 0.42), 0 0 8px rgba(0, 245, 212, 0.28) !important;
+        animation: glitchScanY 0.45s linear infinite;
       }
 
       body.theme-glitch #lessonProgressBar.break-fill {
         background-image:
           repeating-linear-gradient(
-            55deg,
-            rgba(5, 2, 10, 0.34) 0 5px,
-            transparent 5px 10px
+            0deg,
+            rgba(5, 2, 10, 0.58) 0px,
+            rgba(5, 2, 10, 0.58) 1px,
+            transparent 1px,
+            transparent 3px
           ),
-          linear-gradient(90deg, #facc15 0%, #fb7185 55%, #a855f7 100%) !important;
-        background-size: 28px 100%, 100% 100% !important;
-        box-shadow: 0 0 12px rgba(250, 204, 21, 0.4), 0 0 10px rgba(251, 113, 133, 0.35) !important;
-        animation: glitchBarScan 0.75s linear infinite reverse;
+          linear-gradient(90deg, #e879f9 0%, #ff0055 55%, #6366f1 100%) !important;
+        background-size: 100% 6px, 100% 100% !important;
+        box-shadow: 0 0 10px rgba(232, 121, 249, 0.45), 0 0 8px rgba(255, 0, 85, 0.35) !important;
+        animation: glitchScanY 0.32s linear infinite reverse;
       }
 
       body.theme-glitch #dayProgressBar {
         background-image:
           repeating-linear-gradient(
-            90deg,
-            rgba(5, 2, 10, 0.28) 0 3px,
-            transparent 3px 9px
+            0deg,
+            rgba(5, 2, 10, 0.5) 0px,
+            rgba(5, 2, 10, 0.5) 1px,
+            transparent 1px,
+            transparent 3px
           ),
-          linear-gradient(90deg, #00f5d4 0%, #38bdf8 50%, #9333ea 100%) !important;
+          linear-gradient(90deg, #00f5d4 0%, #38bdf8 55%, #9333ea 100%) !important;
+        background-size: 100% 6px, 100% 100% !important;
         box-shadow: 0 0 10px rgba(0, 245, 212, 0.38) !important;
+        animation: glitchScanY 0.6s linear infinite;
       }
 
-      /* Глитч-заголовки, таймер и плашки */
+      /* Глитч-заголовки и таймер */
       body.theme-glitch .brand-info h1,
       body.theme-glitch #countdownTimer,
       body.theme-glitch #selectedDayTitle {
         animation: glitchTextShift 2.9s infinite;
       }
 
-      body.theme-glitch .status-pill {
-        background: rgba(0, 245, 212, 0.12) !important;
-        border-color: rgba(0, 245, 212, 0.5) !important;
-        color: #5eead4 !important;
-      }
-      body.theme-glitch .status-pill.break {
-        background: rgba(250, 204, 21, 0.14) !important;
-        border-color: rgba(251, 113, 133, 0.55) !important;
-        color: #fde047 !important;
+      /* Плашка статуса (идёт урок / перемена / выходной) — полностью глитчнутая */
+      body.theme-glitch .status-pill,
+      body.theme-glitch .status-pill.break,
+      body.theme-glitch .status-pill.finished {
+        background-image:
+          repeating-linear-gradient(
+            0deg,
+            rgba(5, 2, 10, 0.45) 0px,
+            rgba(5, 2, 10, 0.45) 1px,
+            transparent 1px,
+            transparent 3px
+          ),
+          linear-gradient(90deg, rgba(255, 0, 85, 0.22), rgba(147, 51, 234, 0.24), rgba(0, 245, 212, 0.2)) !important;
+        border: 1px solid rgba(0, 245, 212, 0.58) !important;
+        color: #f8fafc !important;
+        animation: glitchPillJitter 2.1s infinite !important;
       }
 
-      body.theme-glitch .seg-btn.active {
+      body.theme-glitch .status-pill .pulse-dot {
+        animation: glitchDotBlink 0.9s steps(2, end) infinite !important;
+      }
+
+      /* Кнопки и полноценная глитч-анимация при переключении */
+      body.theme-glitch .seg-btn,
+      body.theme-glitch .icon-btn,
+      body.theme-glitch .edit-hw-btn,
+      body.theme-glitch .cal-cell:not(.empty) {
+        transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      }
+
+      body.theme-glitch .seg-btn.active,
+      body.theme-glitch .cal-cell.selected {
         background: #1c0b33 !important;
         color: #f8fafc !important;
-        border: 1px solid rgba(0, 245, 212, 0.5) !important;
-        box-shadow: -1.5px 0 0 rgba(255, 0, 85, 0.45), 1.5px 0 0 rgba(0, 245, 212, 0.45) !important;
+        border: 1px solid rgba(0, 245, 212, 0.58) !important;
+        animation: glitchBtnSnap 0.34s steps(3, end) 1 both !important;
+      }
+
+      body.theme-glitch .seg-btn:active,
+      body.theme-glitch .icon-btn:active,
+      body.theme-glitch .edit-hw-btn:active,
+      body.theme-glitch .cal-cell:not(.empty):active {
+        animation: glitchBtnSnap 0.26s steps(3, end) 1 both !important;
       }
 
       body.theme-glitch .icon-btn,
@@ -5133,16 +5232,17 @@ document.getElementById("forceSyncBtn")?.addEventListener("click", async () => {
         color: #5eead4 !important;
       }
 
-      body.theme-glitch .cal-cell.selected {
-        background: rgba(255, 0, 85, 0.2) !important;
-        border-color: #ff0055 !important;
-        box-shadow: -1.5px 0 0 rgba(0, 245, 212, 0.45), 1.5px 0 0 rgba(255, 0, 85, 0.45) !important;
-      }
-
       body.theme-glitch .cal-cell.today {
         border-color: #00f5d4 !important;
         box-shadow: inset 0 0 0 1px rgba(0, 245, 212, 0.55) !important;
       }
+
+      body.theme-glitch .lesson-num {
+        background: rgba(255, 0, 85, 0.14) !important;
+        border: 1px solid rgba(0, 245, 212, 0.28) !important;
+        color: #f5f3ff !important;
+      }
+
 
       body.theme-glitch .lesson-num {
         background: rgba(255, 0, 85, 0.14) !important;
