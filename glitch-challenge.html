@@ -1871,7 +1871,7 @@ function nowMs() {
   if (audio && audioUrl) {
     if (!audioStarted) {
       audioStarted = true;
-      audio.currentTime = 0;
+      if (audio.readyState >= 1) audio.currentTime = 0;
       audio.play().catch(() => {});
     }
     if (!audio.paused && audio.readyState >= 2) {
